@@ -1,4 +1,12 @@
-# dMLX v0.1.0-beta5
+# Unreleased
+
+- **dMLX is now diffLX.** The website moves to [difflx.dmlx.app](https://difflx.dmlx.app) and the code to
+  [github.com/rootonchair/difflx](https://github.com/rootonchair/difflx). On first launch diffLX moves your
+  models, chats and settings from `~/Library/Application Support/dMLX`, and asks once to read the API keys
+  dMLX kept in the Keychain. The `DMLX_*` environment variables are now `DIFFLX_*`, and the engine's
+  Python package and command are `difflx`.
+
+# diffLX v0.1.0-beta5
 
 Layout for posters and banners, the agent anywhere you like, and a long list of fixes.
 
@@ -7,7 +15,7 @@ Layout for posters and banners, the agent anywhere you like, and a long list of 
 - **Layout.** MOSS Image, FIBO 2 and Ideogram 4 can be added from Settings → Models. The agent writes each
   model's detailed caption for you (you never see JSON). In **Crop / Draw → Layout** you draw, move and
   describe boxes, then **Redraw with layout** puts the title, date or logo where you placed it.
-- **Choose where the agent runs.** At setup, or later from **dMLX → Choose Models…**: on this Mac, or
+- **Choose where the agent runs.** At setup, or later from **diffLX → Choose Models…**: on this Mac, or
   Claude, ChatGPT, Ollama or any OpenAI-compatible service. Keys stay in the Keychain.
 - **FLUX.2 Klein 9B** as a built-in model, for new images and edits with up to 3 images.
 - **Auto picks by strengths.** Photos go to Z-Image and words in images to Qwen Image when they are
@@ -18,7 +26,7 @@ Layout for posters and banners, the agent anywhere you like, and a long list of 
 - **Downloads you can stop and resume.** Cancel a download, quit, and pick it up later from where it
   stopped. Each file is checked when it finishes, leftover files are cleaned up, and Qwen Image 2.1
   downloads all its parts up front. Sizes are shown in GB.
-- **Models in dMLX's own folder**, and **Uninstall dMLX…** removes every model, chat and setting.
+- **Models in diffLX's own folder**, and **Uninstall diffLX…** removes every model, chat and setting.
 - **Attaching images.** iPhone photos (HEIC) attach, files dropped on the message box attach, a message
   sent while an image uploads waits for it, and files that are not images get a clear message.
 - **Fixes.** Quit works while a setup sheet is open, and asks first during a download. The setup sheet
@@ -32,7 +40,7 @@ Apple Silicon, macOS 15+, 16 GB memory or more. About 7–11 GB of disk for the 
 
 ## Install
 
-Open the `.dmg` and drag dMLX onto the Applications folder (a `.zip` of the same app is also attached), then
+Open the `.dmg` and drag diffLX onto the Applications folder (a `.zip` of the same app is also attached), then
 open it once and click **Open Anyway** in System Settings → Privacy & Security (beta builds are not notarized). The first-run setup downloads the models.
 
 ## Known issues
@@ -41,7 +49,7 @@ See [Known issues](KNOWN_ISSUES.md).
 
 ---
 
-# dMLX v0.1.0-beta4
+# diffLX v0.1.0-beta4
 
 A guide for new users.
 
@@ -52,7 +60,7 @@ A guide for new users.
   an edit (and the model), and **New creation**. After your first image, tips explain versions,
   **Variations** and **Crop / Draw**, and the editor explains **Crop**, **Paint** and **Erase**. Each tip
   shows once.
-- **Help menu.** **dMLX Guide** opens the online guide, and **Show Tips Again** starts the tips over.
+- **Help menu.** **diffLX Guide** opens the online guide, and **Show Tips Again** starts the tips over.
 - **The new image's buttons stay in view.** When an image is done, the chat scrolls so that
   **Variations**, **Crop / Draw** and **Save** show below it.
 
@@ -62,7 +70,7 @@ Apple Silicon, macOS 15+, 16 GB memory or more. About 7–11 GB of disk for the 
 
 ## Install
 
-Open the `.dmg` and drag dMLX onto the Applications folder (a `.zip` of the same app is also attached), then
+Open the `.dmg` and drag diffLX onto the Applications folder (a `.zip` of the same app is also attached), then
 open it once and click **Open Anyway** in System Settings → Privacy & Security (beta builds are not notarized). The first-run setup downloads the models.
 
 ## Known issues
@@ -71,13 +79,13 @@ See [Known issues](KNOWN_ISSUES.md).
 
 ---
 
-# dMLX v0.1.0-beta3
+# diffLX v0.1.0-beta3
 
 A guided first start, six more image models, and a new look.
 
 ## Highlights
 
-- **First-run setup.** On first start dMLX recommends an image model and an agent model for your Mac's
+- **First-run setup.** On first start diffLX recommends an image model and an agent model for your Mac's
   memory, shows the total download, and checks that there is enough free disk space. You can change either
   model, or skip the agent. While the models download you can continue in the background; you can start
   as soon as the image model is ready. The setup shows each model's size before it is downloaded, and a
@@ -101,7 +109,7 @@ Apple Silicon, macOS 15+, 16 GB memory or more. About 7–11 GB of disk for the 
 
 ## Install
 
-Open the `.dmg` and drag dMLX onto the Applications folder (a `.zip` of the same app is also attached), then
+Open the `.dmg` and drag diffLX onto the Applications folder (a `.zip` of the same app is also attached), then
 open it once and click **Open Anyway** in System Settings → Privacy & Security (beta builds are not notarized). The first-run setup downloads the models.
 
 ## Known issues
@@ -110,7 +118,7 @@ See [Known issues](KNOWN_ISSUES.md).
 
 ---
 
-# dMLX v0.1.0-beta2
+# diffLX v0.1.0-beta2
 
 Adds a planning agent: a small vision-language model on your Mac reads every message, looks at the
 images, and decides what to do.
@@ -142,7 +150,7 @@ Apple Silicon, macOS 15+, 16 GB memory or more. Plus 2.8–6.0 GB disk for an ag
 
 ## Install
 
-Open the `.dmg` and drag dMLX onto the Applications folder (a `.zip` of the same app is also attached), then
+Open the `.dmg` and drag diffLX onto the Applications folder (a `.zip` of the same app is also attached), then
 open it once and click **Open Anyway** in System Settings → Privacy & Security (beta builds are not notarized).
 Download an agent model in Settings → Intelligence → Agent; without one, messages are routed by rules.
 
@@ -152,7 +160,7 @@ See [Known issues](KNOWN_ISSUES.md).
 
 ---
 
-# dMLX v0.1.0-beta1
+# diffLX v0.1.0-beta1
 
 First public beta: chat to create and edit images, fully on your Mac.
 

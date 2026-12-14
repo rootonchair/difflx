@@ -6,7 +6,7 @@ Seen in the app: after an Ideogram 4 poster, "make it warmer" on Auto planned im
 import json
 
 from conftest import GB, fake_spec
-from dmlx.prompting.local_vlm import LocalVLMPromptProvider
+from difflx.prompting.local_vlm import LocalVLMPromptProvider
 
 
 class _Agent:
@@ -54,7 +54,7 @@ def test_auto_does_not_offer_or_keep_a_model_that_will_not_fit(make_engine, clie
     engine = make_engine(_specs(), headroom_gb=7.6)
     client = client_for(engine)
     source = _source(client)
-    engine.memory.unload_model("klein-4b")  # nothing of dMLX's resident, as in the app
+    engine.memory.unload_model("klein-4b")  # nothing of diffLX's resident, as in the app
     agent = _Agent(_edit_reply(source, "qwen-image"))
     agent.install(engine, tmp_path)
 
@@ -84,7 +84,7 @@ def test_a_model_that_fits_is_still_offered_and_kept(make_engine, client_for, tm
 
 
 def test_with_no_pick_a_default_that_will_not_fit_gives_way(make_engine, client_for, tmp_path):
-    heavy = fake_spec("heavy", te=6.0, tr=6.0)  # first in the registry: dMLX's default here
+    heavy = fake_spec("heavy", te=6.0, tr=6.0)  # first in the registry: diffLX's default here
     engine = make_engine([heavy, fake_spec("light")], headroom_gb=5.0)
     client = client_for(engine)
     source = client.post("/v1/images/generations", json={"prompt": "a card", "model": "light",
@@ -125,7 +125,7 @@ def test_when_nothing_fits_the_choice_is_left_alone(make_engine, client_for, tmp
 
 
 def _heavy_and_light():
-    # dMLX's default (first in the registry) is the light one; "heavy" can edit too but needs 12 GB.
+    # diffLX's default (first in the registry) is the light one; "heavy" can edit too but needs 12 GB.
     light = fake_spec("light")
     heavy = fake_spec("heavy", te=6.0, tr=6.0)
     return [light, heavy]
@@ -133,7 +133,7 @@ def _heavy_and_light():
 
 def test_the_apps_own_auto_model_gives_way_when_it_will_not_fit(make_engine, client_for, tmp_path):
     # New is set to a heavy model that can edit, Edit on Auto: the app's Auto would run that one, not
-    # dMLX's default, so the engine must check the app's model, sent as auto_models.
+    # diffLX's default, so the engine must check the app's model, sent as auto_models.
     engine = make_engine(_heavy_and_light(), headroom_gb=5.0)
     client = client_for(engine)
     source = client.post("/v1/images/generations", json={"prompt": "a card", "model": "light",
@@ -172,7 +172,7 @@ def test_the_apps_auto_model_that_fits_is_left_alone(make_engine, client_for, tm
 
 
 def test_the_fit_check_uses_the_jobs_size(make_engine, client_for, tmp_path):
-    big = fake_spec("big")  # dMLX's default here; working memory grows with the picture above 1 MP
+    big = fake_spec("big")  # diffLX's default here; working memory grows with the picture above 1 MP
     big.activation_gb_per_mp = 1.0
     engine = make_engine([big, fake_spec("light")], headroom_gb=5.0)
     client = client_for(engine)
@@ -334,7 +334,7 @@ def _generate_hint(client, **extra):
 
 
 def _with_experimental_models():
-    # dMLX's default (first) is heavy; a plain light model, and lighter ones Auto never runs by itself:
+    # diffLX's default (first) is heavy; a plain light model, and lighter ones Auto never runs by itself:
     # one not auto-selected (like Qwen Image 2.1) and a prompt-format one (like MOSS).
     manual = fake_spec("manual", te=0.5, tr=0.5)
     manual.auto_select = False
@@ -391,7 +391,7 @@ def _agent_unloaded_after_planning(make_engine, client_for, tmp_path, monkeypatc
     """A Mac under 24 GB, where the agent is unloaded right after it plans, with an agent the size of
     Ministral 3B (MLX frees 3 GB when it unloads; measured 2.75). The headroom drops while it runs and
     macOS hands its memory back a moment later."""
-    import dmlx.engine as engine_module
+    import difflx.engine as engine_module
 
     engine = make_engine(_specs(), headroom_gb=None)
     monkeypatch.setattr(engine_module, "_mlx_held",
@@ -453,7 +453,7 @@ def test_the_returning_agent_memory_is_bounded_and_expires(make_engine, client_f
     assert engine._agent_memory_returning() == int(4.0 * GB) - int(3.5 * GB)
 
     # Only for the few seconds a job's plan waits for it: still counted just inside the window, gone just past it.
-    import dmlx.engine as engine_module
+    import difflx.engine as engine_module
     until = engine._agent_returning[3]
     monkeypatch.setattr(engine_module.time, "monotonic", lambda: until - 0.1)
     assert engine._agent_memory_returning() == int(4.0 * GB) - int(3.5 * GB)

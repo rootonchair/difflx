@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const web = join(dirname(fileURLToPath(import.meta.url)), '..');
 const root = join(web, '..');
 const out = join(web, 'src/content/docs/docs');
-const repo = 'https://github.com/rootonchair/dmlx/blob/main/';
+const repo = 'https://github.com/rootonchair/difflx/blob/main/';
 // From src/content/docs/docs/ back to the repo root.
 const up = '../../../../../';
 
@@ -40,7 +40,7 @@ function adapt(md, { from = '', promote = true } = {}) {
       return `](${repo}${p})`;
     })
     // The website's own download link stays on the site.
-    .replace(/\]\(https:\/\/dmlx\.vercel\.app(\/[^)]*)?\)/g, (_, path) => `](${path || '/'})`)
+    .replace(/\]\(https:\/\/difflx\.vercel\.app(\/[^)]*)?\)/g, (_, path) => `](${path || '/'})`)
     // A page made from one README section has its own title, so its "###" sections become "##". Pages that
     // combine sections under "##" headings keep "###" (promote: false).
     .replace(/^### /gm, promote ? '## ' : '### ');
@@ -60,14 +60,14 @@ const status = (readme.get('_intro').match(/> \*\*Status:[\s\S]*?(?=\n\n|\n<p|$)
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
-page('getting-started', 'Getting started', 'Requirements and how to install dMLX.',
+page('getting-started', 'Getting started', 'Requirements and how to install diffLX.',
   `${adapt(status)}\n\n## Requirements\n\n${get('Requirements')}\n\n## Install\n\n${get('Install')}\n\n## Uninstall\n\n${get('Uninstall')}`);
-page('using-dmlx', 'Using dMLX', 'Make and edit images with chat, with examples and a tour of the app.',
-  `${get('How to use dMLX')}\n\n## What you can make\n\n${get('What you can make', { promote: false })}\n\n## Tour of the app\n\n${get('Tour of the app', { promote: false })}`);
+page('using-difflx', 'Using diffLX', 'Make and edit images with chat, with examples and a tour of the app.',
+  `${get('How to use diffLX')}\n\n## What you can make\n\n${get('What you can make', { promote: false })}\n\n## Tour of the app\n\n${get('Tour of the app', { promote: false })}`);
 page('crop-and-draw', 'Crop / Draw', 'Show the part of an image to change, then say what to do.', get('Edit with Crop / Draw'));
 page('agent', 'The agent', 'How the agent on your Mac plans each message.', get('The agent'));
-page('models', 'Models', 'The image models dMLX runs, and how to add more.', get('Image models'));
-page('memory', 'How dMLX controls memory', 'How the engine keeps your Mac usable while it works.', get('How dMLX controls memory'));
+page('models', 'Models', 'The image models diffLX runs, and how to add more.', get('Image models'));
+page('memory', 'How diffLX controls memory', 'How the engine keeps your Mac usable while it works.', get('How diffLX controls memory'));
 page('api', 'Engine API', 'The local, OpenAI-compatible images API.', get('Engine API'));
 page('build-from-source', 'Build from source', 'Build and test the engine and the app.',
   `${get('Build from source')}\n\n## Project layout\n\n${get('Project layout')}\n\n## License\n\n${get('License')}`);
@@ -77,11 +77,11 @@ for (const [file, slug, title, description] of [
   ['RELEASE_NOTES.md', 'release-notes', 'Release notes', 'What changed in each release.'],
 ]) {
   let md = readFileSync(join(root, 'docs', file), 'utf8');
-  // Release notes hold one "# dMLX vX" per release: those become "##" and their sections "###", so every
+  // Release notes hold one "# diffLX vX" per release: those become "##" and their sections "###", so every
   // version keeps its heading. Other files have one "#" title, which the page title replaces.
   md = slug === 'release-notes'
     ? md.replace(/^## /gm, '### ').replace(/^# /gm, '## ')
     : md.replace(/^# .+\n/, '');
-  page(slug, title, description, adapt(md, { from: 'docs/', promote: false }).replace(/\]\(https:\/\/github\.com\/rootonchair\/dmlx\/blob\/main\/docs\/\.\.\//g, `](${repo}`));
+  page(slug, title, description, adapt(md, { from: 'docs/', promote: false }).replace(/\]\(https:\/\/github\.com\/rootonchair\/difflx\/blob\/main\/docs\/\.\.\//g, `](${repo}`));
 }
 console.log(`sync-docs: wrote ${out}`);

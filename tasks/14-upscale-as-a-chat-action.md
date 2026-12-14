@@ -3,7 +3,7 @@
 **Status:** Open (from the competitor comparison, 2026-11-02).
 
 ## Why
-Draw Things ships SeedVR2 upscaling and ComfyUI has upscaling nodes; dMLX has none. "Make it 4K" or "make
+Draw Things ships SeedVR2 upscaling and ComfyUI has upscaling nodes; diffLX has none. "Make it 4K" or "make
 it sharper" is a natural chat request, and the agent can route it like any other workflow.
 
 ## Today

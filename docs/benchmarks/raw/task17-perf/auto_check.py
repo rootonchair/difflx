@@ -1,6 +1,6 @@
 """(b) Auto with headroom capped at 7.6 GB: Qwen Image 2.1 not offered for the edit, a Klein picked, edit runs."""
 import logging, time
-from dmlx.engine import Engine
+from difflx.engine import Engine
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 GB = 1024**3
 e = Engine()

@@ -2,8 +2,8 @@
 
 import pytest
 
-from dmlx.catalog import FAMILIES, FIBO2_NOTE, IDEOGRAM4_NOTE
-from dmlx.registry import _parse
+from difflx.catalog import FAMILIES, FIBO2_NOTE, IDEOGRAM4_NOTE
+from difflx.registry import _parse
 
 OLD_FIBO2_NOTE = ("New images only; about 8 minutes at 1024 px; follows detailed descriptions and draws text well; "
                   "non-commercial license.")
@@ -38,7 +38,7 @@ def test_saved_specs_move_to_the_new_steps_but_a_users_choice_stays(adapter, old
 
 
 def test_ideogram_12_steps_picks_its_turbo_preset():
-    from dmlx.adapters.mflux_family import FAMILIES as ADAPTER_FAMILIES
+    from difflx.adapters.mflux_family import FAMILIES as ADAPTER_FAMILIES
 
     presets = ADAPTER_FAMILIES["mflux.ideogram4"]["presets"]
     assert presets[min(presets, key=lambda n: abs(n - 12))] == "V4_TURBO_12"

@@ -1,10 +1,10 @@
 # Agent model candidates
 
 Date: 2026-10-25 · Machine: Apple M5, 24 GB · mlx-vlm 0.7.6 · all 4-bit `mlx-community` builds, pinned
-revisions in `engine/src/dmlx/prompting/local_vlm.py`.
+revisions in `engine/src/difflx/prompting/local_vlm.py`.
 
 Two checks per model:
-- **Eval:** the 36-case routing eval (`python -m dmlx.prompting.agent_eval --model ID`): workflow and
+- **Eval:** the 36-case routing eval (`python -m difflx.prompting.agent_eval --model ID`): workflow and
   input images right. Images are placeholders.
 - **Real images:** 8 cases on real pictures (`docs/benchmarks/raw/agent_candidates.py`): a boat and a
   teapot (answering "the boat" / "the teapot" to the agent's question, "make the boat red", "make the

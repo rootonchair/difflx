@@ -18,6 +18,6 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Build and test DMLXKit + app
+      - name: Build and test DiffLXKit + app
         working-directory: app
         run: swift test

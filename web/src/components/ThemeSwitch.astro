@@ -13,7 +13,7 @@
 
 <script is:inline>
   (function () {
-    if (!window.dmlxThemeSwitch) {
+    if (!window.difflxThemeSwitch) {
       var key = 'starlight-theme', root = document.documentElement, system = matchMedia('(prefers-color-scheme: dark)');
       var stored = function () { try { var t = localStorage.getItem(key); return t === 'light' || t === 'dark' ? t : ''; } catch (e) { return ''; } };
       var effective = function () { return stored() || (system.matches ? 'dark' : 'light'); };
@@ -36,9 +36,9 @@
         if (root.dataset.theme) root.dataset.theme = system.matches ? 'dark' : 'light';
         sync();
       });
-      window.dmlxThemeSwitch = { sync: sync };
+      window.difflxThemeSwitch = { sync: sync };
     }
-    window.dmlxThemeSwitch.sync();
+    window.difflxThemeSwitch.sync();
   })();
 </script>
 

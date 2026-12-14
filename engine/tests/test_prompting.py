@@ -3,10 +3,10 @@ import urllib.error
 
 import pytest
 
-from dmlx.prompting.compiler import CompiledPrompt
-from dmlx.prompting import PassthroughPromptCompiler
-from dmlx.prompting.openai_compatible import OpenAICompatiblePromptProvider
-from dmlx.workflow import PromptSpec
+from difflx.prompting.compiler import CompiledPrompt
+from difflx.prompting import PassthroughPromptCompiler
+from difflx.prompting.openai_compatible import OpenAICompatiblePromptProvider
+from difflx.workflow import PromptSpec
 
 
 def test_passthrough_preserves_an_ordinary_prompt():

@@ -7,7 +7,7 @@ Every serious competitor has masks / inpainting (ComfyUI, Draw Things, InvokeAI)
 feature users miss most. A mask fits the chat: paint an area, then "make this red" or "remove this".
 
 ## Today
-- Crop / Draw (`app/Sources/dMLX/Editor/EditorView.swift`) can crop and paint, and attaches the painted copy
+- Crop / Draw (`app/Sources/diffLX/Editor/EditorView.swift`) can crop and paint, and attaches the painted copy
   as a new image; the paint is pixels, not a mask, and the agent cannot tell what was marked.
 - No image model path takes a mask.
 

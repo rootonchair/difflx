@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 from conftest import fake_spec
 
-from dmlx import downloads
+from difflx import downloads
 
 COMMIT = "c" * 40
 _REAL_STREAM = downloads._stream  # before any test fakes it
@@ -252,7 +252,7 @@ def test_the_engine_deletes_orphans_at_start_and_keeps_resumable_parts(hub, make
     blobs.mkdir(parents=True)
     (blobs / "aaaa.incomplete").write_bytes(b"resumable")
     (blobs / "aaaa.1234abcd.incomplete").write_bytes(b"orphan")
-    from dmlx.engine import Engine
+    from difflx.engine import Engine
 
     monkeypatch.setattr(Engine, "_owned_repos", lambda self: [spec.repo])
     make_engine([spec])
@@ -496,7 +496,7 @@ def test_zen_image_edit_matches_what_mflux_reads():
     from mflux.cli.defaults.defaults import MFLUX_CACHE_DIR
     from mflux.models.qwen21.model.qwen21_small_text_encoder.zen_image_edit_weights import ZenImageEditWeights
 
-    from dmlx.registry import Registry
+    from difflx.registry import Registry
 
     zen = downloads.ZEN_IMAGE_EDIT
     assert zen.repo == ZenImageEditWeights.REPO and zen.revision == ZenImageEditWeights.revision()
@@ -513,7 +513,7 @@ def test_zen_image_edit_matches_what_mflux_reads():
 def test_the_qwen_image_21_encoder_never_downloads_in_a_job(hub, tmp_path, monkeypatch):
     from mflux.models.qwen21.model.qwen21_small_text_encoder.zen_image_edit_weights import ZenImageEditWeights
 
-    from dmlx.adapters.mflux_family import _local_zen_image_edit
+    from difflx.adapters.mflux_family import _local_zen_image_edit
 
     monkeypatch.setenv("MFLUX_CACHE_DIR", str(tmp_path / "mflux"))
     original = ZenImageEditWeights.__dict__["snapshot"]
@@ -709,7 +709,7 @@ AGENT = "qwen3-vl-8b-instruct-4bit"
 
 
 def _agent_files() -> dict[str, bytes]:
-    from dmlx.prompting import local_vlm
+    from difflx.prompting import local_vlm
 
     model = local_vlm.MODELS[AGENT]
     files = {name: b'{"file": "%s"}' % name.encode() for name in model.files}
@@ -720,7 +720,7 @@ def _agent_files() -> dict[str, bytes]:
 
 
 def _agent_hub(hub):
-    from dmlx.prompting import local_vlm
+    from difflx.prompting import local_vlm
 
     hub.files = _agent_files()
     hub.commit = local_vlm.MODELS[AGENT].revision
@@ -729,7 +729,7 @@ def _agent_hub(hub):
 
 def test_a_half_downloaded_agent_is_not_installed(hub):
     """What a quit inside shard 2 left: config.json and shard 1 linked, shard 2 and the tokenizer not."""
-    from dmlx.prompting import local_vlm
+    from difflx.prompting import local_vlm
 
     _agent_hub(hub)
     model = local_vlm.MODELS[AGENT]
@@ -759,8 +759,8 @@ def test_a_half_downloaded_agent_is_not_installed(hub):
 
 
 def test_an_agent_download_stopped_in_shard_2_is_not_installed_and_the_pull_resumes_it(hub, make_engine):
-    from dmlx import engine as engine_mod
-    from dmlx.prompting import local_vlm
+    from difflx import engine as engine_mod
+    from difflx.prompting import local_vlm
 
     _agent_hub(hub)
     spec = engine_mod.prompt_assistant_spec(AGENT)

@@ -1,8 +1,8 @@
 import pytest
 
-from dmlx.intelligence.base import IntelligenceError
-from dmlx.prompting.local_vlm import MODELS as AGENT_MODELS
-from dmlx.prompting.local_vlm import LocalVLMPromptProvider, parse_reply
+from difflx.intelligence.base import IntelligenceError
+from difflx.prompting.local_vlm import MODELS as AGENT_MODELS
+from difflx.prompting.local_vlm import LocalVLMPromptProvider, parse_reply
 
 
 class _Stub:
@@ -120,7 +120,7 @@ def test_a_failed_rewrite_runs_the_users_words(make_engine, client_for, tmp_path
     assert response.status_code == 200, response.text
     meta = client.get(f"/v1/results/{response.json()['data'][0]['result_id']}/meta").json()
     assert "rewritten_prompt" not in meta["parameters"]
-    assert response.json()["dmlx"]["rewrite"]["skipped"] == "prompt_provider_unavailable"
+    assert response.json()["difflx"]["rewrite"]["skipped"] == "prompt_provider_unavailable"
     assert not assistant.resident
 
 
@@ -207,7 +207,7 @@ def _weight_shards_complete(files) -> bool:
 def test_every_agent_has_a_pinned_revision_and_a_complete_file_list(model_id):
     import re
 
-    from dmlx.prompting.local_vlm import MODELS
+    from difflx.prompting.local_vlm import MODELS
 
     model = MODELS[model_id]
     assert re.fullmatch(r"[0-9a-f]{40}", model.revision), f"{model_id}: pin a full commit, not {model.revision!r}"
@@ -222,7 +222,7 @@ def test_every_agent_has_a_pinned_revision_and_a_complete_file_list(model_id):
 
 @pytest.mark.parametrize("model_id", sorted(AGENT_MODELS))
 def test_an_agents_revision_and_files_were_checked_together(model_id):
-    from dmlx.prompting.local_vlm import MODELS
+    from difflx.prompting.local_vlm import MODELS
 
     model = MODELS[model_id]
     assert model_id in _CHECKED_AGENT_FILES, (
@@ -240,7 +240,7 @@ def test_an_agents_revision_and_files_were_checked_together(model_id):
 def test_the_file_list_checks_catch_a_missing_shard_or_an_unchecked_revision(monkeypatch):
     import dataclasses
 
-    from dmlx.prompting import local_vlm
+    from difflx.prompting import local_vlm
 
     assert not _weight_shards_complete(("config.json", "model-00001-of-00002.safetensors",
                                         "model.safetensors.index.json"))

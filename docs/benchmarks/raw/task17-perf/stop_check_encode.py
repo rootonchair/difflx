@@ -1,8 +1,8 @@
 """(a) memory_pressure stop mid-denoise (and during encode) frees Klein 4B at once; cancel keeps it warm."""
 import logging, sys, threading, time, dataclasses
 import mlx.core as mx
-from dmlx.engine import Engine
-from dmlx import sysmem
+from difflx.engine import Engine
+from difflx import sysmem
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 GB = 1024**3

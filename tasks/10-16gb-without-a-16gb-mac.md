@@ -7,12 +7,12 @@ rented or borrowed): the simulation is the test, so it must be as strict as a re
 Keeping the Mac usable on 16 GB is the headline, and no competitor publishes anything like it (ComfyUI's
 low-memory claims are written for GPUs; the usual Mac tip is to lift the MPS memory limit, with a warning
 that it "may cause system failure"). So far it is tested on a loaded 24 GB Mac and a simulated 16 GB one
-(`DMLX_EMULATE_TOTAL_GB`, `DMLX_EMULATE_STRICT`, task 08). The beta is also not notarized, while Draw
+(`DIFFLX_EMULATE_TOTAL_GB`, `DIFFLX_EMULATE_STRICT`, task 08). The beta is also not notarized, while Draw
 Things installs from the App Store.
 
 ## Today
 - The simulation tells the engine the Mac has 16 GB and holds the rest in a ballast
-  (`python -m dmlx.nohang ballast`): random bytes, so they cannot be compressed, but macOS can still swap
+  (`python -m difflx.nohang ballast`): random bytes, so they cannot be compressed, but macOS can still swap
   them out. A real 16 GB Mac cannot do that, so the simulation is gentler than the real thing.
 - Install needs System Settings → Privacy & Security → Open Anyway, or `xattr -dr com.apple.quarantine`.
 

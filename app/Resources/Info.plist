@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>dMLX</string>
-  <key>CFBundleDisplayName</key><string>dMLX</string>
-  <key>CFBundleIdentifier</key><string>io.github.dmlx.app</string>
-  <key>CFBundleExecutable</key><string>dMLX</string>
+  <key>CFBundleName</key><string>diffLX</string>
+  <key>CFBundleDisplayName</key><string>diffLX</string>
+  <key>CFBundleIdentifier</key><string>io.github.difflx.app</string>
+  <key>CFBundleExecutable</key><string>diffLX</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>__VERSION__</string>
   <key>CFBundleVersion</key><string>__VERSION__</string>

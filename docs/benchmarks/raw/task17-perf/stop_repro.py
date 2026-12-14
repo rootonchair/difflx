@@ -1,11 +1,11 @@
 """Stop a real job mid-denoise and measure what MLX still holds."""
 import gc, logging, sys, time
-from dmlx import paths; paths.use_own_caches()
+from difflx import paths; paths.use_own_caches()
 import mlx.core as mx
 logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message)s")
-from dmlx import memory
-from dmlx.adapters.base import JobAborted
-from dmlx.engine import Engine
+from difflx import memory
+from difflx.adapters.base import JobAborted
+from difflx.engine import Engine
 
 model = sys.argv[1] if len(sys.argv) > 1 else "flux2-klein-4b"
 code = sys.argv[2] if len(sys.argv) > 2 else "memory_pressure"

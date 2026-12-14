@@ -1,15 +1,15 @@
-# dMLX brand
+# diffLX brand
 
 The logo is **Still Water**: a half sun over its reflection in still water. The reflection breaks into
 ripples. It stands for something quiet that happens on your Mac.
 
 | File | Use |
 |---|---|
-| `dmlx-mark.svg` | The mark on light backgrounds |
-| `dmlx-mark-dark.svg` | The mark on dark backgrounds |
-| `dmlx-mark-black.svg`, `dmlx-mark-white.svg` | One color only |
-| `dmlx-mark-small.svg` | 32 px and smaller (favicon, menu bar). It has two thicker lines |
-| `dmlx-app-icon.svg` | The macOS app icon (superellipse tile on the 1024 grid) |
+| `difflx-mark.svg` | The mark on light backgrounds |
+| `difflx-mark-dark.svg` | The mark on dark backgrounds |
+| `difflx-mark-black.svg`, `difflx-mark-white.svg` | One color only |
+| `difflx-mark-small.svg` | 32 px and smaller (favicon, menu bar). It has two thicker lines |
+| `difflx-app-icon.svg` | The macOS app icon (superellipse tile on the 1024 grid) |
 
 The app icon (`app/Resources/AppIcon.icns`) and `docs/icon.png` are made by
 `swift tools/dev/make_icon.swift`. The script uses the same shapes as these files. If you change the
@@ -37,6 +37,6 @@ surface the site uses).
 
 ## Wordmark
 
-Write "dMLX" in **Figtree SemiBold** (Google Fonts), with letter spacing −2%. Put the mark to the left
+Write "diffLX" in **Figtree SemiBold** (Google Fonts), with letter spacing −2%. Put the mark to the left
 of the word. The mark is as tall as the cap height plus about 40%, and the gap is about one third of
 the mark's width.

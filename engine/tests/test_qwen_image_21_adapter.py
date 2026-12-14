@@ -2,9 +2,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from dmlx.adapters.base import GenRequest
-from dmlx.adapters.mflux_family import QwenImage21Adapter, adapter_for
-from dmlx.adapters.streaming import block_prefixes
+from difflx.adapters.base import GenRequest
+from difflx.adapters.mflux_family import QwenImage21Adapter, adapter_for
+from difflx.adapters.streaming import block_prefixes
 
 
 class _Generated:

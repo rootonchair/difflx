@@ -3,7 +3,7 @@
 Machine: Apple M5, 24 GB, macOS 26.5 under everyday application load.
 
 Checkpoint: `OsaurusAI/Qwen-Image-2.1-mflux-4bit` pinned to
-`235fd28de40d745382e9d7a33f008c7735ec21c2`. dMLX uses its Q4 transformer and
+`235fd28de40d745382e9d7a33f008c7735ec21c2`. diffLX uses its Q4 transformer and
 FP32 VAE, but replaces its 4.8 GB Qwen3-VL-8B encoder with MFLUX's internal
 Qwen3.5-0.8B + zen-image-edit fusion encoder. The active downloads are about
 7.3 GB rather than 9.9 GB. The weights use the Qwen Research License and are
@@ -15,8 +15,8 @@ only available through explicit model selection after acknowledgment.
   pipeline from the pinned pack.
 - Generation and ordered editing share that pipeline; zero to ten input images
   are supported.
-- A negative prompt enables true CFG. Without one, dMLX uses guidance 1.
-- The model requires at least two inference steps; dMLX validates that before a
+- A negative prompt enables true CFG. Without one, diffLX uses guidance 1.
+- The model requires at least two inference steps; diffLX validates that before a
   job is queued.
 - Nested block streaming was implemented and measured, then rejected for this
   model because runtime allocations accumulated far beyond its static estimate.
@@ -33,7 +33,7 @@ runtime guard stopped it during the first step:
 | Maximum swap-in | 239.4 MB/s | ≤ 64 MB/s |
 | Time to abort | 93.86 s | — |
 
-This failure was isolated to dMLX's custom block-streaming path, not a universal
+This failure was isolated to diffLX's custom block-streaming path, not a universal
 hardware requirement. The same pinned Q4 checkpoint succeeds when components
 run sequentially and are released at phase boundaries:
 
@@ -75,7 +75,7 @@ less because the Q4 transformer plus denoising activations becomes the limiting
 phase. The smaller encoder supports ordered reference editing, but upstream
 documents English-only prompts, possible fine-detail drift, and weaker rendered
 numerals. Native Qwen3-VL prompt rewriting and verification are not used by
-this integration; edits are rewritten by dMLX's prompt assistant instead (below).
+this integration; edits are rewritten by diffLX's prompt assistant instead (below).
 
 Fresh downloads omit the unused 4.8 GB encoder folder from the base checkpoint.
 Existing installations may retain that old folder in the Hugging Face disk
@@ -85,7 +85,7 @@ cache, but it is never loaded into memory.
 
 With a terse instruction the model reconstructs the reference instead of editing
 it. "remove text from this image" on a 704×992 trading card (seed 1206497696,
-40 steps) left every line of text in place, in dMLX and in upstream
+40 steps) left every line of text in place, in diffLX and in upstream
 `mflux-generate-qwen-2.1-edit --small-text-encoder` alike (PSNR 46 dB between
 the two outputs). Guidance 4 with a negative prompt changed nothing. A detailed
 description of the edited image removed all of it.
@@ -96,7 +96,7 @@ instructions (upstream's recipe). On the same edit it took 1.8 s to load and
 (pressure normal), and removed every line of text but also blanked the two
 round emblem icons.
 
-Edits for every model are now rewritten by dMLX's prompt assistant, a standalone
+Edits for every model are now rewritten by diffLX's prompt assistant, a standalone
 `mlx-community/Qwen3-VL-8B-Instruct-4bit` (Apache-2.0, 5.4 GB, pinned) run with
 mlx-vlm, so this pack no longer needs its 4.8 GB encoder. Note that neither is
 Qwen's dedicated rewriter: Qwen ships fine-tuned Qwen3.5-VL 9B models for this

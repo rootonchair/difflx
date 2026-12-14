@@ -27,7 +27,7 @@ rewrite differs in length.
 Z-Image now uses mflux's own VAE setup, which turns on its low-memory block decoder. The old adapter
 built a plain VAE. The images differ by less than 1/255 on average, and the streamed peak is lower.
 
-## `dmlx bench-family`
+## `difflx bench-family`
 
 Runs jobs in the sequential strategy and records, per phase, the peak above what was resident when the
 phase started. Sizes under 1 MP count as 1 MP (small images have a fixed overhead), and a 10% margin is
@@ -67,7 +67,7 @@ transformer keeps 0.32 GB and the text encoder 0.33 GB resident.
 
 Images against mflux's own pipelines, all parts loaded, same seed and prompt:
 
-| Case | dMLX vs mflux |
+| Case | diffLX vs mflux |
 |---|---|
 | FLUX.3 Klein t2i, sequential and streamed | identical |
 | FLUX.3 Klein edit, sequential | identical (with the prompt the engine's prompt assistant wrote; mflux given the same prompt) |

@@ -6,12 +6,12 @@ from pathlib import Path
 
 from PIL import Image
 
-from dmlx.capabilities import CapabilitySpec
-from dmlx.capabilities import InputConstraint
+from difflx.capabilities import CapabilitySpec
+from difflx.capabilities import InputConstraint
 from conftest import fake_spec
-from dmlx.prompting.compiler import CompiledPrompt
-from dmlx.adapters.fake import FakeAdapter
-from dmlx.workflow import WorkflowPlan
+from difflx.prompting.compiler import CompiledPrompt
+from difflx.adapters.fake import FakeAdapter
+from difflx.workflow import WorkflowPlan
 
 
 def _generate(client, prompt="source") -> str:
@@ -94,7 +94,7 @@ def test_workflow_preserves_ordered_image_inputs(make_engine, client_for):
         },
     )
     assert response.status_code == 200, response.text
-    first_step = response.json()["dmlx"]["workflow"]["steps"][0]
+    first_step = response.json()["difflx"]["workflow"]["steps"][0]
     assert [item["id"] for item in first_step["inputs"]] == sources
 
     # A one-input request records the normalized order in metadata.
@@ -110,7 +110,7 @@ def test_workflow_preserves_ordered_image_inputs(make_engine, client_for):
         },
     )
     assert response.status_code == 200, response.text
-    step = response.json()["dmlx"]["workflow"]["steps"][0]
+    step = response.json()["difflx"]["workflow"]["steps"][0]
     assert [item["id"] for item in step["inputs"]] == [sources[0]]
 
 
@@ -170,7 +170,7 @@ def test_workflow_auto_prompt_enhancement_is_persisted(make_engine, client_for):
         },
     )
     assert response.status_code == 200, response.text
-    prompt = response.json()["dmlx"]["workflow"]["steps"][0]["prompt"]
+    prompt = response.json()["difflx"]["workflow"]["steps"][0]["prompt"]
     assert prompt["positive"] == "Detailed a fox"
     assert prompt["compiler"] == "test-compiler@1"
 
@@ -215,12 +215,12 @@ def test_multi_step_workflow_hands_off_artifact_and_emits_step_events(make_engin
     )
     assert response.status_code == 200, response.text
     body = response.json()
-    completed = body["dmlx"]["completed_steps"]
+    completed = body["difflx"]["completed_steps"]
     assert [item["id"] for item in completed] == ["base", "finish"]
     assert body["data"][0]["result_id"] == completed[-1]["result_id"]
     final_meta = engine.results.meta(completed[-1]["result_id"])
     assert final_meta["sources"] == [completed[0]["result_id"]]
-    job = engine.job(body["dmlx"]["job_id"])
+    job = engine.job(body["difflx"]["job_id"])
     step_events = [name for name, _ in job.events if name.startswith("workflow_step_")]
     assert step_events == ["workflow_step_started", "workflow_step_done"] * 2
 
@@ -265,7 +265,7 @@ def test_edit_then_upscale_has_deterministic_handoff(make_engine, client_for):
         },
     ]})
     assert response.status_code == 200, response.text
-    completed = response.json()["dmlx"]["completed_steps"]
+    completed = response.json()["difflx"]["completed_steps"]
     assert [item["id"] for item in completed] == ["base", "edited", "large"]
     assert engine.results.meta(completed[2]["result_id"])["sources"] == [completed[1]["result_id"]]
 
@@ -358,7 +358,7 @@ def test_failed_workflow_preserves_artifacts_and_retries_from_failed_step(make_e
 
     retried = client.post(f"/v1/jobs/{failed_job['id']}/retry", json={})
     assert retried.status_code == 200, retried.text
-    retry_report = retried.json()["dmlx"]
+    retry_report = retried.json()["difflx"]
     assert retry_report["workflow"]["route"] == {
         "retry_of": failed_job["id"], "retry_from_step": "finish"
     }

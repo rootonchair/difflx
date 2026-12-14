@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something broke, or your Mac slowed down while dMLX was working
+about: Something broke, or your Mac slowed down while diffLX was working
 labels: bug
 ---
 
@@ -9,7 +9,7 @@ labels: bug
 **Your Mac**
 - Chip and memory (e.g. M1, 16 GB):
 - macOS version:
-- dMLX version (About dMLX):
+- diffLX version (About diffLX):
 
 **Did your Mac slow down or hang?** yes / no — if yes, what else was open?
 

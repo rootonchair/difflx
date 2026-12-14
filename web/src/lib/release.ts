@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const repo = 'rootonchair/dmlx';
+const repo = 'rootonchair/difflx';
 export const releasesPage = `https://github.com/${repo}/releases`;
 
 export interface Download {
@@ -23,7 +23,7 @@ function fromVersion(): Download {
   const names: Record<string, string> = { a: 'alpha', b: 'beta', rc: 'rc' };
   const tag = m ? `v${m[1]}${m[2] ? `-${names[m[2]]}${m[3]}` : ''}` : `v${version}`;
   return {
-    url: `${releasesPage}/download/${tag}/dMLX-${version}-macos-arm64.dmg`,
+    url: `${releasesPage}/download/${tag}/diffLX-${version}-macos-arm64.dmg`,
     tag,
     prerelease: Boolean(m?.[2]),
   };

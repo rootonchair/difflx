@@ -11,8 +11,8 @@ import weakref
 
 from conftest import fake_spec
 
-from dmlx.adapters.base import JobAborted
-from dmlx.adapters.fake import FakeAdapter
+from difflx.adapters.base import JobAborted
+from difflx.adapters.fake import FakeAdapter
 
 
 class Weights:
@@ -49,12 +49,12 @@ class HoldingAdapter(FakeAdapter):
 
 
 def test_a_job_stopped_for_memory_pressure_frees_its_weights(make_engine, monkeypatch, caplog):
-    from dmlx import memory
+    from difflx import memory
 
     engine = make_engine([fake_spec("m")])
     engine._adapter_factory = HoldingAdapter
     monkeypatch.setattr(memory.mx, "get_active_memory", lambda: HoldingAdapter.counter["active"])
-    with caplog.at_level(logging.INFO, logger="dmlx.memory"):
+    with caplog.at_level(logging.INFO, logger="difflx.memory"):
         job = engine.submit(task="t2i", prompt="a jazz poster", model="m", strategy="phase_free")
         assert job.finished.wait(10)
     assert job.error["code"] == "memory_pressure"
@@ -115,8 +115,8 @@ def test_invalid_numbers_and_errors_free_like_a_stop(make_engine, caplog):
 
 
 def _two_models(make_engine, total_gb):
-    """Room is `total_gb` less what dMLX keeps resident, as on a real Mac."""
-    from dmlx.registry import GB
+    """Room is `total_gb` less what diffLX keeps resident, as on a real Mac."""
+    from difflx.registry import GB
 
     engine = make_engine([fake_spec("a"), fake_spec("b", tasks=("t2i",))], headroom_gb=None)
     engine.memory.headroom = lambda: int(total_gb * GB - engine.memory.resident_bytes())
@@ -157,8 +157,8 @@ def test_the_planner_does_not_evict_when_it_would_not_help(make_engine):
 
 def test_the_planner_never_plans_past_the_room(make_engine, monkeypatch):
     """The 16 GB rule: an eviction that does not give back what it promised falls back to a slower plan."""
-    from dmlx import memory
-    from dmlx.registry import GB
+    from difflx import memory
+    from difflx.registry import GB
 
     monkeypatch.setattr(memory, "EVICT_RETURN_S", 0.2)  # it waits for memory that never comes
     engine = _two_models(make_engine, 7.0)
@@ -174,7 +174,7 @@ def _memory_comes_back_late(engine, monkeypatch, total_gb, late):
     round 1 of task 19: the room was measured 50 ms after the free, 3.91 -> 3.76 GB instead of about 5.9)."""
     import time
 
-    from dmlx.registry import GB
+    from difflx.registry import GB
 
     freed = []  # (when, bytes)
     original = engine.memory.free
@@ -213,7 +213,7 @@ def test_the_planner_evicts_no_more_than_needed_when_memory_comes_back_late(make
 def test_the_wait_for_evicted_memory_is_bounded(make_engine, monkeypatch):
     import time
 
-    from dmlx import memory
+    from difflx import memory
 
     monkeypatch.setattr(memory, "EVICT_RETURN_S", 0.3)
     engine = _two_models(make_engine, 7.0)
@@ -228,7 +228,7 @@ def test_the_wait_for_evicted_memory_is_bounded(make_engine, monkeypatch):
 # -- fix round 2 of task 19 ----------------------------------------------------------------------------------
 
 def _peak_resident(engine, monkeypatch):
-    """The most dMLX held at once during the run, as the guard's loads go."""
+    """The most diffLX held at once during the run, as the guard's loads go."""
     peak = [0]
     original = engine.memory.ensure
 
@@ -244,7 +244,7 @@ def _peak_resident(engine, monkeypatch):
 def test_an_eager_plan_for_a_cached_prompt_does_not_load_the_encoder(make_engine, monkeypatch):
     """Test round 2: the plan left the encoder out (the prompt's embedding was cached), then JobGuard.start
     loaded every part of the eager plan, encoder included: on 16 GB swap grew 8.26 -> 11.0 GB."""
-    from dmlx.registry import GB
+    from difflx.registry import GB
 
     engine = _two_models(make_engine, 4.0)
     first = _run(engine, "b")  # encodes "a b picture"; the encoder is freed after the encode
@@ -281,7 +281,7 @@ class MissingCacheAdapter(FakeAdapter):
 
 
 def test_an_encode_the_plan_skipped_makes_room_first(make_engine, monkeypatch):
-    from dmlx.registry import GB
+    from difflx.registry import GB
 
     engine = _two_models(make_engine, 4.0)
     engine._adapter_factory = MissingCacheAdapter
@@ -304,7 +304,7 @@ def test_requests_answer_during_an_eviction_wait_and_a_stop_ends_the_evictions(m
     import httpx
     import uvicorn
 
-    from dmlx.api import create_app
+    from difflx.api import create_app
 
     engine = _two_models(make_engine, 7.0)
     _run(engine, "a", strategy="eager")
@@ -337,7 +337,7 @@ def test_requests_answer_during_an_eviction_wait_and_a_stop_ends_the_evictions(m
 
 
 def test_models_report_the_memory_a_job_needs(make_engine):
-    from dmlx.registry import GB
+    from difflx.registry import GB
 
     engine = make_engine([fake_spec("m")])
     entry = next(m for m in engine.models() if m["id"] == "m")

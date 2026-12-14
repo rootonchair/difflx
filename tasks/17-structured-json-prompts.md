@@ -16,11 +16,11 @@ sentences; the third takes them for placement:
 - **Ideogram 4**: plain text works but clearly underperforms. Its JSON schema covers text placement
   (bounding boxes), key order and colour palettes. mflux does not include Ideogram's prompt expander
   (Magic Prompt is a hosted API).
-- **MOSS Image** (OpenMOSS, Apache 2.0, already in dMLX as `moss-image`): plain sentences and tags work
+- **MOSS Image** (OpenMOSS, Apache 2.0, already in diffLX as `moss-image`): plain sentences and tags work
   well; a JSON layout adds exact placement of text and objects. Its model card names "user-friendly layout
-  tools" as a use. It is the only one of the three dMLX runs today, so layouts can ship on it first.
+  tools" as a use. It is the only one of the three diffLX runs today, so layouts can ship on it first.
 
-dMLX's prompt assistant writes plain sentences today, so FIBO and Ideogram 4 would run below their quality,
+diffLX's prompt assistant writes plain sentences today, so FIBO and Ideogram 4 would run below their quality,
 and no model can be told where things go.
 
 ## Rule: the user never sees or writes JSON
@@ -47,7 +47,7 @@ no box editor: the Bria nodes return the JSON with the image (same JSON + seed r
 spatial controls are aspect ratio and a mask. Their advice: start with plain words; add boxes only where
 placement matters; boxes are not pixel-perfect.
 
-**Where boxes appear in dMLX:**
+**Where boxes appear in diffLX:**
 1. **Over the image in the chat** (`ImageTurnView`): the boxes from the caption are drawn on the result,
    with a Show boxes / Hide boxes button next to Variations. Dashed = text, solid = picture, blue = placed
    by the user.
@@ -126,7 +126,7 @@ the rest.
   `bbox_coord_space: "abs_centralized"` (integer pixels, origin at the centre: x in −W/2…W/2, y in
   −H/2…H/2; the layout must match the generation size). Takes a negative prompt; no image input.
   OpenMOSS's own prompt enhancer writes a layout only for placed text, posters, panels or object
-  arrangements, and a plain caption otherwise. dMLX ships the SFT checkpoint; the guide was written for
+  arrangements, and a plain caption otherwise. diffLX ships the SFT checkpoint; the guide was written for
   Base, and the SFT card says both share the pipeline.
 
 ## Design
@@ -174,7 +174,7 @@ Done 2026-11-06 (engine 212 tests, app 25 tests):
       the result meta; `layout` parameter checked at submit (`layout_unsupported`, `invalid_layout`); Auto
       with a layout filters `_model_choices()`, keeps a single choice, and `_layout_model` names the model
       (Ideogram 4, then MOSS, then FIBO) when the agent didn't.
-- [x] App: `LayoutBox` (`DMLXKit/Layout.swift`); the Layout tool in `EditorView` (`Editor/LayoutTool.swift`:
+- [x] App: `LayoutBox` (`DiffLXKit/Layout.swift`); the Layout tool in `EditorView` (`Editor/LayoutTool.swift`:
       draw, move, resize, per-box bar, double-click to describe, undo), Redraw with layout (new version, same
       seed), ▭ Layout on a blank canvas from the composer with the chip; the overlay with Show / Hide boxes;
       the fallback note under the image; DevHarness layout steps.
@@ -268,7 +268,7 @@ FIBO-VLM, sharing `LayoutCanvas` with task 11's Mark area) moved to
       (1280×900 on a 949-point screen). On main too, with every model; 1000×700 is fine.
       Already fixed on main by 8839eb4. Cause: the window's minimum height is measured with the composer at
       its narrowest; the old FlowLayout then wrapped one chip per row, a send raised the minimum, and a window
-      as tall as the screen could not grow to it. Checked with the harness (scratch DMLX_HOME): the 2fff19d
+      as tall as the screen could not grow to it. Checked with the harness (scratch DIFFLX_HOME): the 2fff19d
       build crashed 3 of 3 times on send at 1280 × full screen height (887 pt here) with the same stack, and
       not at 1000×700; that build plus only 8839eb4's FlowLayout and composer `minWidth: 300` did not crash
       (2 of 2); main did not crash (4 sends at 886–887 pt). Not checked at 949 pt: this screen gives 887 with
@@ -315,7 +315,7 @@ FIBO-VLM, sharing `LayoutCanvas` with task 11's Mark area) moved to
       became yellow, and on Ideogram 4's near-empty poster Klein painted a face into the background.
       Keeping the boxes and descriptions across a follow-up is design 5, now task 18. Found on the way, not
       fixed here: in Auto the agent picked Qwen Image 2.1 for the edit, which the planner refused (9.5 GB
-      needed, 7.6 GB usable with nothing of dMLX's resident) while Klein 4B/9B would fit; and Ideogram 4
+      needed, 7.6 GB usable with nothing of diffLX's resident) while Klein 4B/9B would fit; and Ideogram 4
       drew a short garbled line into the empty middle of two-text-box posters on two seeds, at 12 and at
       20 steps alike (the caption has no such text). Table and screenshots: `docs/benchmarks/task17-perf.md`.
 - [x] Auto picked a model the memory plan then refused: "make it warmer" after the Ideogram 4 poster planned
@@ -345,14 +345,14 @@ FIBO-VLM, sharing `LayoutCanvas` with task 11's Mark area) moved to
       `docs/benchmarks/raw/task17-perf/ideogram4-no-other-text.jpg`.
 
 ### Test round 1 fixes (2026-11-09)
-- [x] Auto's fit rule checked dMLX's default, but the app's Auto runs its own default (downloaded models
+- [x] Auto's fit rule checked diffLX's default, but the app's Auto runs its own default (downloaded models
       only, the other task's model first): with New on a heavy auto-selectable model that can edit, or
       Klein 4B not downloaded, Auto could run a model that won't fit while another would. With the built-in
       models this is rare: Klein 9B and Qwen Image 2.1 are not auto-selectable, so Auto's edit model is
       Klein 4B whenever it is downloaded; it matters for models the user adds. And with one fitting model
       the agent is offered nothing, so nothing picked it. Now the app sends its Auto model per workflow as
       `auto_models` (apart from `selected_models`, the user's picks), and `_fitting_model` checks the model
-      the app will run: the agent's pick, else the app's Auto model, else dMLX's default (older apps).
+      the app will run: the agent's pick, else the app's Auto model, else diffLX's default (older apps).
       When that one won't fit and another does, the decision names the one that fits, also when it is the
       only one. The app runs the decision's model on Auto (`model(for:decision:)`). A model the user picked
       is still never swapped. `tests/test_auto_fits.py` (4 new tests; 3 fail on the old code) and
@@ -424,7 +424,7 @@ FIBO-VLM, sharing `LayoutCanvas` with task 11's Mark area) moved to
       swapped out ("Klein9B AutoTest" named, Klein 4B ran). The hint now asks the route for that workflow
       (no plan, so no agent run) with the agent on too, and when the agent will pick the model on send among
       several, the route lists them (`agent_choices`) and the hint says "the agent picks A or B". The hint
-      and the send use one rule (`RouteModel` in DMLXKit). Tests: app `RouteBodyTests` (4 new; they don't
+      and the send use one rule (`RouteModel` in DiffLXKit). Tests: app `RouteBodyTests` (4 new; they don't
       build on the old code), engine `test_the_hint_route_*` (2). In the app (DevHarness, scratch home,
       round 3's hub, cap 3.3 GB, agent on, New = the auto-selectable 9B copy): hint "Will edit the attached
       image · FLUX.2 Klein 4B", and Klein 4B ran the edit (13.4 s, planner Ministral 3B).

@@ -84,8 +84,8 @@
               "executor": "qwen-image-2.1-q4",
               "inputs": [],
               "prompt": {
-                "user": "A red fox beside a wooden sign reading DMLX, detailed studio photograph",
-                "positive": "A red fox beside a wooden sign reading DMLX, detailed studio photograph",
+                "user": "A red fox beside a wooden sign reading DIFFLX, detailed studio photograph",
+                "positive": "A red fox beside a wooden sign reading DIFFLX, detailed studio photograph",
                 "negative": null,
                 "enhancement_mode": "off",
                 "compiler": "passthrough@1"

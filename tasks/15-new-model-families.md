@@ -3,7 +3,7 @@
 **Status:** Done for ERNIE Image Turbo, MOSS Image, FLUX.3 Klein (2026-11-02), Boogu Image Turbo, Iris 3B Turbo and Krea 2 Turbo (2026-11-06). More families open below.
 
 ## Why
-dMLX runs three families in mflux format (FLUX.2 Klein, Z-Image, Qwen Image 2.1). Draw Things already ships
+diffLX runs three families in mflux format (FLUX.2 Klein, Z-Image, Qwen Image 2.1). Draw Things already ships
 FLUX.3 Klein and Qwen Image Edit 2511 and adds families within weeks; ComfyUI runs nearly everything.
 Model choice is not a strength today.
 
@@ -11,7 +11,7 @@ Model choice is not a strength today.
 
 **mflux already has the models.** The installed mflux 0.23.0 includes FLUX.3 Klein, Krea 2, FIBO, Ideogram 4,
 Iris, ERNIE Image, MOSS Image, Boogu, Ming Image and Qwen Image Edit. PyPI has 0.24.0. What is missing is
-dMLX's layer: an adapter, memory numbers, detection and an `agent_note` for each family.
+diffLX's layer: an adapter, memory numbers, detection and an `agent_note` for each family.
 
 **The families have the same shape.** Each one has:
 - an `XInitializer` with `_init_config`, `_init_tokenizers` and `_init_models` (which builds the modules
@@ -21,12 +21,12 @@ dMLX's layer: an adapter, memory numbers, detection and an `agent_note` for each
 - a `prompt_cache = {}` set in `_init_config`, and `callbacks.start(...)`, `before_loop` and `after_loop`
   around the denoise loop.
 
-Our three adapters (`engine/src/dmlx/adapters/mflux_adapter.py`) repeat this by hand. The family-specific
+Our three adapters (`engine/src/difflx/adapters/mflux_adapter.py`) repeat this by hand. The family-specific
 parts are the class names, the encode method name, and the place where the phase hooks go.
 
 **The differences that matter:**
 
-| Family | Difference | Effect on dMLX |
+| Family | Difference | Effect on diffLX |
 |---|---|---|
 | MOSS Image | reads `self.transformer.time_signal` before the loop starts | the transformer must load before `before_loop` (like Qwen 2.1's `axes`) |
 | FLUX.3 Klein | reads `self.transformer.flow_map` before the loop; tokenizer is in `text_encoder/` | same; our catalog check wants `tokenizer/` or `processor/` and rejects the repo |
@@ -82,7 +82,7 @@ With the sequential and streamed strategies, the peak is about the largest part 
 
 ## Prototype results (2026-11-02, M5 24 GB)
 
-`engine/src/dmlx/adapters/mflux_family.py`: `MfluxFamilyAdapter` plus a `FAMILIES` table (ERNIE only so far).
+`engine/src/difflx/adapters/mflux_family.py`: `MfluxFamilyAdapter` plus a `FAMILIES` table (ERNIE only so far).
 Parts are properties on the pipeline that enter their phase on first read. `stream: [auto]` streams every
 block stack the part has (`streaming.find_stacks`; ERNIE's text encoder stack is `language_model.model.layers`).
 
@@ -108,7 +108,7 @@ FLUX.2 Klein 512 px gives identical images before and after, sequential and stre
 
 ## Done (2026-11-02)
 - [x] Prototype the generic adapter on ERNIE Image Turbo; measure the scratch build cost.
-- [x] `dmlx bench-family` (`engine/src/dmlx/family_bench.py`): per-phase peaks above the resident weights,
+- [x] `difflx bench-family` (`engine/src/difflx/family_bench.py`): per-phase peaks above the resident weights,
       sizes under 1 MP counted as 1 MP, 10% margin. Checked against FLUX.2 Klein's hand-measured numbers.
 - [x] ERNIE Image Turbo in the catalog with measured numbers and an `agent_note`.
 - [x] Detection from the weight definition (every part and tokenizer must be in the repo); suggestions from

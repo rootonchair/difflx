@@ -1,11 +1,11 @@
-from dmlx.capabilities import CapabilitySpec, InputConstraint
-from dmlx.adapters.base import GenRequest
-from dmlx.adapters import mflux_adapter
-from dmlx.registry import ComponentSpec, ModelSpec
+from difflx.capabilities import CapabilitySpec, InputConstraint
+from difflx.adapters.base import GenRequest
+from difflx.adapters import mflux_adapter
+from difflx.registry import ComponentSpec, ModelSpec
 
 
 def test_seedvr2_adapter_builds_empty_without_loading_weights(tmp_path):
-    from dmlx.adapters.mflux_adapter import SeedVR2Adapter
+    from difflx.adapters.mflux_adapter import SeedVR2Adapter
 
     spec = ModelSpec(
         id="seedvr2-test", name="SeedVR2 Test", adapter="mflux.seedvr2", repo="local/seedvr2",
@@ -27,7 +27,7 @@ def test_seedvr2_adapter_builds_empty_without_loading_weights(tmp_path):
 
 
 def test_seedvr2_announces_source_preprocess_before_generation(tmp_path, monkeypatch):
-    from dmlx.adapters.mflux_adapter import SeedVR2Adapter
+    from difflx.adapters.mflux_adapter import SeedVR2Adapter
 
     spec = ModelSpec(
         id="seedvr2-test", name="SeedVR2 Test", adapter="mflux.seedvr2", repo="local/seedvr2",

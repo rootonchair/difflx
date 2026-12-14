@@ -11,10 +11,10 @@ import sys
 import time
 from pathlib import Path
 
-# The agents live in dMLX's own cache (paths.hf_cache_dir), set before huggingface_hub is imported.
-os.environ.setdefault("HF_HUB_CACHE", str(Path.home() / "Library/Application Support/dMLX/models-cache"))
+# The agents live in diffLX's own cache (paths.hf_cache_dir), set before huggingface_hub is imported.
+os.environ.setdefault("HF_HUB_CACHE", str(Path.home() / "Library/Application Support/diffLX/models-cache"))
 
-from dmlx.prompting import formats, local_vlm  # noqa: E402
+from difflx.prompting import formats, local_vlm  # noqa: E402
 
 agent_id = sys.argv[1]
 plain = 'a poster for a jazz night with the words "JAZZ NIGHT" and "FRIDAY 9 PM"'

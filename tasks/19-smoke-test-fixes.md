@@ -29,13 +29,13 @@ by two test workers (image flows; everything else), found no crashes or hangs an
       HEIC photo, which the engine can't open. Convert it to PNG or JPEG first."). It knows HEIC by name or by
       its `ftyp` bytes. No new dependency.
 - [x] **Files that are not images get HTTP 500** and a traceback; they should get a clear 4xx error naming the file.
-      `/v1/uploads` and `/v1/images/edits` now answer 415 `unsupported_image` ("notes.txt is not an image dMLX
+      `/v1/uploads` and `/v1/images/edits` now answer 415 `unsupported_image` ("notes.txt is not an image diffLX
       can open. Use a PNG, JPEG or WebP image."), logged at info level with no traceback. Test
       `test_files_that_are_not_images_get_a_clear_415` (.txt, corrupt .png, HEIC by name and by bytes, edits).
 - [x] **An interrupted download starts again from zero**, leaves the old `.incomplete` file (970 MB) on disk,
       and the progress shows the largest `.incomplete` file, not the current one.
       Cause: huggingface_hub 1.33 writes each attempt to a new `<etag>.<random>.incomplete` (hf_xet and plain
-      HTTP alike). It deletes that file on an error but not on a quit, and never resumes it. dMLX now downloads
+      HTTP alike). It deletes that file on an error but not on a quit, and never resumes it. diffLX now downloads
       the files itself over plain HTTP (`downloads.Downloader`) into the same cache layout. Each file goes to
       `blobs/<etag>.incomplete`, a later pull continues it with a Range request, LFS files are checked against
       their sha256, and a server that ignores the Range starts the file again. Orphans (huggingface_hub's names,
@@ -63,7 +63,7 @@ by two test workers (image flows; everything else), found no crashes or hangs an
 ## App
 - [x] **Quit does nothing while the first-run sheet is open.** AppKit ignores Quit while a sheet is open
       (`applicationShouldTerminate` is never called). Quit (menu and ⌘Q) is now the app's own command: it closes
-      any sheet, then quits. Checked on a scratch home: ⌘Q and dMLX → Quit dMLX both quit with the welcome
+      any sheet, then quits. Checked on a scratch home: ⌘Q and diffLX → Quit diffLX both quit with the welcome
       sheet open, and the engine stopped with the app.
 - [x] **The welcome sheet comes back after every engine restart** while no image model exists. It now opens by
       itself once per app launch (`OnboardingRule`); an engine restart leaves it closed, and sending with no model
@@ -80,7 +80,7 @@ by two test workers (image flows; everything else), found no crashes or hangs an
       sent and goes back to the box. A drop hands all files over at once and keeps their order; the extra ones get
       "2 files were not attached: this model accepts up to 3 images." HEIC/HEIF become PNG with ImageIO
       (upright, full size) before upload. Unsupported files show the engine's message ("Couldn't attach:
-      notes.txt is not an image dMLX can open. …"). Checked: a 63 MB PNG attached and sent at once became an
+      notes.txt is not an image diffLX can open. …"). Checked: a 63 MB PNG attached and sent at once became an
       edit of that image (Klein 4B, 43 s); 5 files gave 3 chips and the toast; a .heic attached. Tests
       `testAttachPlanSaysHowManyWereLeftOut`, `testUploadsInFlightHoldTheirPlace`, `testHEICIsConvertedToAnUprightPNG`.
 - [x] **Download cancel and a partial download** shown in the Model Library (with the engine items). Cancel next
@@ -90,10 +90,10 @@ by two test workers (image flows; everything else), found no crashes or hangs an
       (Resume still shown), Resume (went on from 0.2), Cancel, trash (cache empty again); ⌘Q mid-download showed
       the question and its Cancel kept the app running.
 - [x] **Wrong text:** the refusal says "pick a smaller size" when no smaller size exists; "Hugging Face cache"
-      in onboarding and the Remove dialog (models are in dMLX's own folder); the no-model composer hint asks
+      in onboarding and the Remove dialog (models are in diffLX's own folder); the no-model composer hint asks
       "edit or create new" instead of saying no model is downloaded. The refusal is the engine worker's fix
-      (`memory.py`, see Engine); the app adds no filter. Onboarding now says "Models are saved in dMLX's models folder." (no longer cut
-      off); the Remove dialog says "This deletes 4.6 GB from dMLX's models folder on this Mac." With no image
+      (`memory.py`, see Engine); the app adds no filter. Onboarding now says "Models are saved in diffLX's models folder." (no longer cut
+      off); the Remove dialog says "This deletes 4.6 GB from diffLX's models folder on this Mac." With no image
       model the hint says "No image model downloaded" (or "Image model still downloading").
 - [x] **GB vs GiB on the same model card** (4.3 GB size, 4.6 GB progress). App side done: the app shows the engine's
       `size_gb` as it is and works out progress and Resume from bytes / 1e9 (`DiskSize`); only RAM figures stay in
@@ -159,7 +159,7 @@ were not run again.
       `testImagesAttachedWhileAMessageIsPlannedStay`. Not run with the agent (needs the GPU and the agent model).
 - [x] **"This model accepts up to 3 images" was the app's fixed limit.** The limit is now the edit model's
       `max_references` from `/v1/models`, at most the app's 3 (`AttachLimit`). The toast names the limit that
-      applies: "FLUX.2 Klein 4B accepts up to 3 images.", or for Qwen Image 2.1 (10) "dMLX attaches up to 3
+      applies: "FLUX.2 Klein 4B accepts up to 3 images.", or for Qwen Image 2.1 (10) "diffLX attaches up to 3
       images to a message.". The paperclip's tooltip and the Crop / Draw check use the same limit. Test
       `testAttachLimitIsTheModelsOwnOrTheApps`.
 - [x] **The route hint said "loads 4.6 GB" with the download size.** It now uses the engine's `memory_gb`
@@ -189,7 +189,7 @@ From test round 1 (engine). Real checks on a scratch home and scratch caches, GP
       `HF_HUB_OFFLINE=1` and the first Qwen job (512 px, sequential, 11 s) loaded the encoder (2.37 GB) and
       added no file to the caches. A 20-step job drew "HELLO" correctly. Other paths that could fetch at run time:
       none left. Tokenizers and the agent load from local folders; Klein's small text encoder and PID decode
-      are never switched on. `dmlx pull` (dev) now uses the same downloader.
+      are never switched on. `difflx pull` (dev) now uses the same downloader.
 - [x] **The evict-first planner re-planned before the freed memory came back** (50 ms), so it evicted a warm
       Klein and still went streamed. After each eviction it now polls the room until about what was freed
       (90 %) has come back or the job's need fits, for at most 2 s (`memory._evict`; `make_room` too). It
@@ -335,7 +335,7 @@ From test round 6 (engine). One worker.
       against the room it saw, but the job still had parts and working memory to take, so the two plans
       together could pass the budget (real: 5.38 + 3.73 GB planned against 7.94 GB of room). Counting what the
       job still needs isn't exact, so `POST /admin/models/{id}/load` now refuses while a job runs: 409
-      `job_running`, "dMLX is busy with a job or the assistant; load the model after it finishes." It loads nothing and pins nothing. The
+      `job_running`, "diffLX is busy with a job or the assistant; load the model after it finishes." It loads nothing and pins nothing. The
       load holds the accelerator lock while it runs, so a job also can't start halfway through it. It also
       refuses while the agent is on the accelerator. The app never calls this endpoint. Test
       `test_a_load_during_a_job_is_refused` (replaces round 5's test; fake models, a job held in its denoise):

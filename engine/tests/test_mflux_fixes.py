@@ -5,7 +5,7 @@ import pytest
 mx = pytest.importorskip("mlx.core")
 pytest.importorskip("mflux.models.common_models.qwen3_5.qwen3_5_gated_delta_net")
 
-from dmlx.adapters import mflux_fixes  # noqa: E402
+from difflx.adapters import mflux_fixes  # noqa: E402
 
 
 def _recurrence(q, k, v, g, beta):

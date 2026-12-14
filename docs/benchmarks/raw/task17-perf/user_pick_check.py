@@ -3,7 +3,7 @@ kept, planned by the real agent (Ministral 3B, plan=True, so the decision is a r
 "ambiguous"), though it won't fit, and the job is refused; the same message on Auto gives way to Klein 4B.
 Headroom capped so that Klein 9B won't fit for an edit and Klein 4B will (as in auto_default_check.py)."""
 import logging, time
-from dmlx.engine import Engine
+from difflx.engine import Engine
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 GB = 1024**3
 e = Engine()
