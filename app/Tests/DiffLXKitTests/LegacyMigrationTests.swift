@@ -19,8 +19,39 @@ final class LegacyMigrationTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: old.path))
 
         try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
-        XCTAssertFalse(LegacyMigration.moveDataFolder(from: old, to: new), "an existing diffLX folder is kept")
+        try Data("png".utf8).write(to: new.appendingPathComponent("results/img_1.png"))
+        XCTAssertFalse(LegacyMigration.moveDataFolder(from: old, to: new), "a diffLX folder with images is kept")
         XCTAssertTrue(FileManager.default.fileExists(atPath: old.path))
+    }
+
+    /// 0.1.0 made the new folder (tips) before moving the old one; a Mac that ran it gets its dMLX data back.
+    func testReplacesANewFolderNobodyUsed() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: root) }
+        let old = root.appendingPathComponent("dMLX"), new = root.appendingPathComponent("diffLX")
+        try fm.createDirectory(at: old.appendingPathComponent("results"), withIntermediateDirectories: true)
+        try Data("png".utf8).write(to: old.appendingPathComponent("results/img_old.png"))
+        // What 0.1.0's first launch leaves: tips, an empty results folder and a database with no chats.
+        try fm.createDirectory(at: new.appendingPathComponent("tips/.tipkit"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: new.appendingPathComponent("results/workflows"), withIntermediateDirectories: true)
+        let store = try Store(path: new.appendingPathComponent("app.sqlite"))
+        _ = store
+        XCTAssertTrue(LegacyMigration.isUnused(new))
+
+        XCTAssertTrue(LegacyMigration.moveDataFolder(from: old, to: new))
+        XCTAssertTrue(fm.fileExists(atPath: new.appendingPathComponent("results/img_old.png").path))
+        XCTAssertFalse(fm.fileExists(atPath: old.path))
+    }
+
+    func testANewFolderWithAChatIsUsed() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: root) }
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        let store = try Store(path: root.appendingPathComponent("app.sqlite"))
+        try store.save(Session(title: "Poster"))
+        XCTAssertFalse(LegacyMigration.isUnused(root))
     }
 
     func testCopiesOldSettingsOnceWithoutOverwriting() throws {
