@@ -1,7 +1,7 @@
 import pytest
 
-from dmlx import catalog
-from dmlx.registry import Registry
+from difflx import catalog
+from difflx.registry import Registry
 
 FILES = {
     "text_encoder/0.safetensors": 2_000_000_000,
@@ -108,7 +108,7 @@ def test_normalize_rejects_garbage():
 
 
 def test_saved_specs_load_and_bad_files_are_skipped(tmp_path, monkeypatch, remote):
-    monkeypatch.setenv("DMLX_HOME", str(tmp_path))
+    monkeypatch.setenv("DIFFLX_HOME", str(tmp_path))
     remote(_names(double=8, single=24))
     # The 8-bit build: the 4-bit one is built in now, and a built-in replaces an added spec of the same repo.
     spec = catalog.save_spec(catalog.detect("mflux-community/flux2-klein-9b-mflux-q8", FILES, "other"))
@@ -182,7 +182,7 @@ def test_detects_a_generic_family_from_its_weight_definition(remote):
 
 
 def test_a_part_in_another_folder_keeps_its_folder_in_the_spec(remote, tmp_path):
-    from dmlx import downloads, registry
+    from difflx import downloads, registry
 
     remote([], {"mflux_version": "0.23.0", "quantization_level": "4"})
     files = {"transformer/0.safetensors": 6_000_000_000, "vae/0.safetensors": 160_000_000,
@@ -300,7 +300,7 @@ def test_repo_sizes_read_the_file_list_once(monkeypatch):
 
 
 def test_a_shipped_model_replaces_an_added_one_of_the_same_repo(tmp_path, monkeypatch, remote):
-    monkeypatch.setenv("DMLX_HOME", str(tmp_path))
+    monkeypatch.setenv("DIFFLX_HOME", str(tmp_path))
     remote(_names(double=5, single=20))
     added = catalog.save_spec(catalog.detect("mflux-community/flux2-klein-4b-mflux-q4", FILES, "apache-2.0"))
     assert added.id != "flux2-klein-4b"

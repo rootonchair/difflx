@@ -1,5 +1,5 @@
 ---
-// The dMLX homepage. Screenshots come from the repo's docs/screenshots/ and are optimized at build time.
+// The diffLX homepage. Screenshots come from the repo's docs/screenshots/ and are optimized at build time.
 import { Image, getImage } from 'astro:assets';
 import { latestDownload, releasesPage } from '../lib/release';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
@@ -21,17 +21,17 @@ const shot = (name: string) => {
   return f.default;
 };
 
-const site = new URL('/', Astro.site ?? 'https://www.dmlx.app').href;
-const repo = 'https://github.com/rootonchair/dmlx';
+const site = new URL('/', Astro.site ?? 'https://difflx.dmlx.app').href;
+const repo = 'https://github.com/rootonchair/difflx';
 const releases = releasesPage;
 const download = await latestDownload();
 const downloadNote = [download.tag + (download.prerelease && !/alpha|beta|rc/.test(download.tag) ? ' (pre-release)' : ''), download.sizeMB && `${download.sizeMB} MB`, '.dmg'].filter(Boolean).join(' · ');
 // 'v0.1.0-beta5' -> 'v0.1 beta 5', from the release the Download button links to.
 const versionLabel = download.tag.replace(/^v(\d+\.\d+)\.0/, 'v$1').replace(/-(alpha|beta|rc)(\d+)$/, ' $1 $2');
-const title = 'dMLX · Make and edit images by chat. Free, private, on your Mac';
+const title = 'diffLX · Make and edit images by chat. Free, private, on your Mac';
 const description = 'Make and edit images by chatting, all on your Mac. Free and open source. No account, no cloud, no subscription. Every version is kept. For Apple Silicon Macs.';
 
-const apiExample = '<span class="c"># from a clone of the repo: run the engine without the app</span>\ncd engine && uv run dmlx serve --port 8642\n\n<span class="c"># make an image</span>\ncurl localhost:8642/v1/images/generations \\\n  -H <span class="s">\'content-type: application/json\'</span> \\\n  -d <span class="s">\'{"prompt": "a rowboat on a lake at dawn",\n       "size": "1024x1024"}\'</span>';
+const apiExample = '<span class="c"># from a clone of the repo: run the engine without the app</span>\ncd engine && uv run difflx serve --port 8642\n\n<span class="c"># make an image</span>\ncurl localhost:8642/v1/images/generations \\\n  -H <span class="s">\'content-type: application/json\'</span> \\\n  -d <span class="s">\'{"prompt": "a rowboat on a lake at dawn",\n       "size": "1024x1024"}\'</span>';
 
 // The removal examples' before and after results at full size (from the app's results folder), for the pairs.
 const fulls = import.meta.glob<{ default: ImageMetadata }>('../assets/examples/full/*.jpg', { eager: true });
@@ -65,14 +65,14 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href={site}>
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="dMLX">
+  <meta property="og:site_name" content="diffLX">
   <meta property="og:url" content={site}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={new URL('/og.jpg', site).href}>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="dMLX: make and edit images by chatting. Free and private, on your Mac.">
+  <meta property="og:image:alt" content="diffLX: make and edit images by chatting. Free and private, on your Mac.">
   <meta name="twitter:card" content="summary_large_image">
   <script is:inline>
     // Use the same theme choice as the docs (Starlight stores it as "starlight-theme").
@@ -84,9 +84,9 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
 <body>
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="dMLX home">
+    <a class="brand" href="/" aria-label="diffLX home">
       <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30A24 24 0 0 1 56 30Z" fill="var(--logo)"/><rect x="8" y="34" width="48" height="6" rx="3"/><rect x="13" y="43" width="17" height="6" rx="3"/><rect x="34" y="43" width="17" height="6" rx="3"/><rect x="22" y="52" width="20" height="6" rx="3"/></svg>
-      <span class="wm">dMLX</span>
+      <span class="wm">diffLX</span>
     </a>
     <div class="links">
       <a class="wide-only" href="#examples">Examples</a><a class="wide-only" href="#agent">Agent</a><a class="wide-only" href="#models">Models</a><a href="/docs/getting-started/">Docs</a><a class="mid-only" href={repo}>GitHub</a>
@@ -101,7 +101,7 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
     <div class="hero-copy">
       <span class="eyebrow">Free · Open source · No subscription · Native macOS app · {versionLabel}</span>
       <h1>Make and edit images just by asking. <em>Free and private, on your Mac.</em></h1>
-      <p class="lede">Describe an image, then say what to change in plain words. dMLX works out which image you mean, writes the prompt, picks the model and keeps every version. No account, no cloud, no subscription, no per-image fees. Make as many images as you like.</p>
+      <p class="lede">Describe an image, then say what to change in plain words. diffLX works out which image you mean, writes the prompt, picks the model and keeps every version. No account, no cloud, no subscription, no per-image fees. Make as many images as you like.</p>
       <div class="btns">
         <a class="btn primary" href="/download/">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>
@@ -113,7 +113,7 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
       <p class="req">Apple Silicon (M1 or newer) · macOS 15 or later · 16 GB of memory · about 7–11 GB of disk for models, downloaded on first start</p>
       <p class="req">This is a beta: the agent can still pick the wrong image or model. <a href="/docs/known-issues/">Known issues</a></p>
     </div>
-    <div class="shot"><Image src={shot('chat-edit-versions')} widths={[800, 1200, 1600]} sizes="(max-width: 1120px) 100vw, 1088px" alt="A dMLX chat. The message 'make the boat red' turns a wooden rowboat on a misty mountain lake red. The result is Image 2, edited from image 1, with versions v1 and v2." loading="eager" fetchpriority="high" /></div>
+    <div class="shot"><Image src={shot('chat-edit-versions')} widths={[800, 1200, 1600]} sizes="(max-width: 1120px) 100vw, 1088px" alt="A diffLX chat. The message 'make the boat red' turns a wooden rowboat on a misty mountain lake red. The result is Image 2, edited from image 1, with versions v1 and v2." loading="eager" fetchpriority="high" /></div>
   </div>
 </header>
 
@@ -177,20 +177,20 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
       <div class="head flush">
         <span class="eyebrow">Memory check</span>
         <h2>It won't start a job that would freeze your Mac.</h2>
-        <p class="lede">Before each image job, dMLX checks how much memory is free. If memory is tight, it loads the model piece by piece. If it still won't fit, dMLX tells you and doesn't start, so you can keep working. Tested on a simulated 16 GB Mac, not a real one; see the <a href="/docs/known-issues/">known issues</a>.</p>
+        <p class="lede">Before each image job, diffLX checks how much memory is free. If memory is tight, it loads the model piece by piece. If it still won't fit, diffLX tells you and doesn't start, so you can keep working. Tested on a simulated 16 GB Mac, not a real one; see the <a href="/docs/known-issues/">known issues</a>.</p>
       </div>
       <div class="facts">
         <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Private and offline by default.</b> After the models download, every step runs on your Mac. No account, no cloud.</span></div>
         <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg><span><b>You decide.</b> It shows what a model needs and what is free, then lets you choose whether to try anyway.</span></div>
         <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span><b>No credits, no per-image fees.</b> Free and open source, with no subscription. Your Mac does the work.</span></div>
       </div>
-      <a class="more" href="/docs/memory/">How dMLX controls memory →</a>
+      <a class="more" href="/docs/memory/">How diffLX controls memory →</a>
     </div>
     <div class="gauge" role="img" aria-label="Memory check: Qwen Image 2.1 needs 9.5 GB, but 6.2 GB is free without slowing the Mac, so the job does not start.">
       <div class="gauge-row"><span>Memory check · Qwen Image 2.1</span><span>M5 Mac, 24 GB</span></div>
       <div class="bar"><div class="used"></div><div class="free"></div><div class="need"></div></div>
       <div class="legend"><span class="k-used">In use</span><span class="k-free">Free without slowing: 6.2 GB</span><span class="k-need">Model needs: 9.5 GB</span><span class="k-short">Short by 3.3 GB</span></div>
-      <p class="verdict">dMLX doesn't start the job. Choose <b>Retry</b>, or <b>Try anyway</b>, which uses the mode with the least memory and stops if the Mac slows down.</p>
+      <p class="verdict">diffLX doesn't start the job. Choose <b>Retry</b>, or <b>Try anyway</b>, which uses the mode with the least memory and stops if the Mac slows down.</p>
       <Image src={shot('memory-check')} widths={[600, 1000]} sizes="(max-width: 860px) 100vw, 520px" alt="The app explains that the model needs about 9.5 GB but only 6.2 GB can be used without slowing down the Mac, with Retry and Try anyway." />
     </div>
   </div>
@@ -253,7 +253,7 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
     <div class="head">
       <span class="eyebrow">Models</span>
       <h2>Auto picks a model for each job. Or you pick.</h2>
-      <p class="lede">Start with the recommended models. Add more in the app, or paste a Hugging Face link: before it downloads, dMLX checks that your Mac can run the model and shows its size and license.</p>
+      <p class="lede">Start with the recommended models. Add more in the app, or paste a Hugging Face link: before it downloads, diffLX checks that your Mac can run the model and shows its size and license.</p>
     </div>
     <div class="tables">
       <div class="tbl">
@@ -293,12 +293,12 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
       <h2>Free to download. Your first image in three steps.</h2>
     </div>
     <div class="start">
-      <div><span class="n">Step 1</span><h3>Download and install</h3><p>Open the downloaded <span class="mono">.dmg</span> and drag dMLX onto the Applications folder.</p></div>
+      <div><span class="n">Step 1</span><h3>Download and install</h3><p>Open the downloaded <span class="mono">.dmg</span> and drag diffLX onto the Applications folder.</p></div>
       <div><span class="n">Step 2</span><h3>Open it the first time</h3><p>The beta is not notarized yet, so macOS blocks it once. Open the app, click Done, then go to System Settings → Privacy &amp; Security and click Open Anyway.</p></div>
-      <div><span class="n">Step 3</span><h3>Pick your models</h3><p>On first start, dMLX recommends an image model and an agent for your Mac and shows the download size (about 7–11 GB). After that download, it works offline, with no account to create.</p></div>
+      <div><span class="n">Step 3</span><h3>Pick your models</h3><p>On first start, diffLX recommends an image model and an agent for your Mac and shows the download size (about 7–11 GB). After that download, it works offline, with no account to create.</p></div>
     </div>
     <div class="btns end">
-      <a class="btn primary" href="/download/">Download dMLX free</a>
+      <a class="btn primary" href="/download/">Download diffLX free</a>
       <a class="btn" href="/docs/known-issues/">Read the known issues</a>
     </div>
   </div>
@@ -307,12 +307,12 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="/" aria-label="dMLX home">
+    <a class="brand" href="/" aria-label="diffLX home">
       <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30A24 24 0 0 1 56 30Z" fill="var(--logo)"/><rect x="8" y="34" width="48" height="6" rx="3"/><rect x="13" y="43" width="17" height="6" rx="3"/><rect x="34" y="43" width="17" height="6" rx="3"/><rect x="22" y="52" width="20" height="6" rx="3"/></svg>
-      <span class="wm">dMLX</span>
+      <span class="wm">diffLX</span>
     </a>
     <div class="cols">
-      <div><b>Docs</b><a href="/docs/getting-started/">Getting started</a><a href="/docs/using-dmlx/">Using dMLX</a><a href="/docs/api/">Engine API</a></div>
+      <div><b>Docs</b><a href="/docs/getting-started/">Getting started</a><a href="/docs/using-difflx/">Using diffLX</a><a href="/docs/api/">Engine API</a></div>
       <div><b>Project</b><a href="/docs/release-notes/">Release notes</a><a href="/docs/known-issues/">Known issues</a><a href={`${repo}/blob/main/CONTRIBUTING.md`}>Contributing</a><a href={repo}>Source on GitHub</a></div>
       <div><b>Built on</b><a href="https://github.com/ml-explore/mlx">MLX</a><a href="https://github.com/filipstrand/mflux">mflux</a><a href={`${repo}/blob/main/LICENSE`}>Apache-2.0 license</a></div>
     </div>

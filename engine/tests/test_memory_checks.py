@@ -3,7 +3,7 @@ encoding kept FLUX.3's text encoder alive after the guard had freed it)."""
 
 import logging
 
-from dmlx.memory import MemoryManager
+from difflx.memory import MemoryManager
 
 
 class Adapter:
@@ -32,14 +32,14 @@ class Adapter:
 
 
 def _free(keep_alive, caplog, monkeypatch):
-    from dmlx import memory
+    from difflx import memory
 
     adapter = Adapter(keep_alive)
     monkeypatch.setattr(memory.mx, "get_active_memory", lambda: adapter.active)
     manager = MemoryManager()
     manager.register_adapter("m", adapter)
     manager.ensure("m", "text_encoder")
-    with caplog.at_level(logging.INFO, logger="dmlx.memory"):
+    with caplog.at_level(logging.INFO, logger="difflx.memory"):
         manager.free("m", "text_encoder")
     return [r for r in caplog.records if r.levelno == logging.WARNING]
 
@@ -57,7 +57,7 @@ def test_small_sizes_are_estimated_as_one_megapixel():
     # Working memory stops shrinking below 1 MP (Krea 2's tiled decode: 6.1 GB at 512 px and at 1024 px).
     from conftest import fake_spec
 
-    from dmlx.registry import GB
+    from difflx.registry import GB
 
     spec = fake_spec("m")
     spec.activation_gb_per_mp, spec.decode_tiled_gb_per_mp = 1.5, 6.8
@@ -68,7 +68,7 @@ def test_small_sizes_are_estimated_as_one_megapixel():
 
 def test_the_refusal_never_reads_as_needing_what_it_has():
     """Test round 3 of task 17: "needs about 3.3 GB but only 3.3 GB can be used"."""
-    from dmlx.memory import GB, InsufficientMemory
+    from difflx.memory import GB, InsufficientMemory
 
     close = str(InsufficientMemory(int(3.34 * GB), int(3.26 * GB), "klein-9b", "FLUX.2 Klein 9B"))
     assert "needs about 3.34 GB but only 3.26 GB can be used" in close
@@ -81,7 +81,7 @@ def test_the_refusal_never_reads_as_needing_what_it_has():
 
 def test_the_refusal_suggests_a_smaller_size_only_when_there_is_one(make_engine):
     """Task 19: "pick a smaller size" at 1024x1024, the app's smallest size."""
-    from dmlx.memory import GB, InsufficientMemory
+    from difflx.memory import GB, InsufficientMemory
 
     at_1mp = str(InsufficientMemory(int(9.5 * GB), int(7.3 * GB), "q", "Qwen", pixels=1216 * 832))
     assert at_1mp.endswith("Close some apps, or choose a lighter model.")

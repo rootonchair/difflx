@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from dmlx.prompting import formats
-from dmlx.prompting.local_vlm import LocalVLMPromptProvider
-from dmlx.registry import _parse
+from difflx.prompting import formats
+from difflx.prompting.local_vlm import LocalVLMPromptProvider
+from difflx.registry import _parse
 from conftest import fake_spec
 
 JAZZ_IDEOGRAM = {
@@ -225,7 +225,7 @@ def test_a_bad_caption_is_retried_then_falls_back_to_the_plain_sentence(make_eng
 
     assert len(assistant.calls) == 2 and "could not be used" in assistant.calls[1][0][1]["content"]
     assert meta["parameters"]["rewritten_prompt"] == "a poster for a jazz night"
-    status = response.json()["dmlx"]["structure"]
+    status = response.json()["difflx"]["structure"]
     assert status["fallback"] == "plain" and "note" not in status  # MOSS reads plain sentences well
 
 
@@ -239,7 +239,7 @@ def test_without_the_agent_the_users_boxes_still_reach_the_model(make_engine, cl
     sent = json.loads(meta["parameters"]["rewritten_prompt"])
     assert sent["summary"]["caption"] == "a flyer for a book fair"
     assert sent["items"][0]["text"] == "FRIDAY 9 PM" and sent["items"][0]["bbox"][0] > 0
-    assert response.json()["dmlx"]["structure"]["fallback"] == "layout"
+    assert response.json()["difflx"]["structure"]["fallback"] == "layout"
     assert meta["parameters"]["layout"][0]["by_user"] is True
 
 
@@ -247,7 +247,7 @@ def test_ideogram_fallback_tells_the_user_in_plain_words(make_engine, client_for
     engine = _engine(make_engine, tmp_path, _Assistant("no json here {", "still none {"), fmt=formats.IDEOGRAM)
     client = client_for(engine)
 
-    status = _make(client, "a red fox").json()["dmlx"]["structure"]
+    status = _make(client, "a red fox").json()["difflx"]["structure"]
 
     assert status["fallback"] == "plain"
     assert status["note"].startswith("MOSS Image works best") and "JSON" not in status["note"]
@@ -369,13 +369,13 @@ def test_a_caption_that_gives_a_blank_image_is_drawn_again_from_the_plain_senten
 
     assert len(prompts) == 2 and prompts[1].startswith("A vintage jazz club poster")
     assert meta["parameters"]["rewritten_prompt"] == prompts[1] and "layout" not in meta["parameters"]
-    status = response.json()["dmlx"]["structure"]
+    status = response.json()["difflx"]["structure"]
     assert status["fallback"] == "plain" and "blank image" in status["note"]
     assert not engine._structure_cache
 
 
 def test_a_caption_that_goes_to_nan_mid_run_is_drawn_from_the_plain_sentence(make_engine, client_for, tmp_path):
-    from dmlx.adapters.base import NonFinite
+    from difflx.adapters.base import NonFinite
 
     engine = _engine(make_engine, tmp_path, _Assistant(json.dumps(JAZZ_MOSS)))
     adapter = engine.adapter(engine.registry.get("moss"))
@@ -400,7 +400,7 @@ def test_the_plain_sentence_retry_does_not_keep_the_failed_run_alive(make_engine
     import gc
     import weakref
 
-    from dmlx.adapters.base import NonFinite
+    from difflx.adapters.base import NonFinite
 
     class Arrays:
         pass
@@ -425,7 +425,7 @@ def test_the_plain_sentence_retry_does_not_keep_the_failed_run_alive(make_engine
 
 
 def test_moss_saved_at_50_steps_moves_to_30_but_a_users_choice_stays():
-    from dmlx.catalog import MOSS_NOTE
+    from difflx.catalog import MOSS_NOTE
 
     data = {"id": "moss", "name": "MOSS Image", "adapter": "mflux.moss_image", "repo": "r", "license": "apache-2.0",
             "tasks": ["t2i"], "components": {"transformer": {"phase": "denoise"}},
@@ -461,7 +461,7 @@ def test_a_caption_that_never_draws_the_quoted_words_falls_back_to_the_plain_sen
     response = _make(client, 'a poster with the words "JAZZ NIGHT"')
     meta = _meta(client, response)
     assert meta["parameters"]["rewritten_prompt"] == 'a poster with the words "JAZZ NIGHT"'
-    assert response.json()["dmlx"]["structure"]["fallback"] == "plain"
+    assert response.json()["difflx"]["structure"]["fallback"] == "plain"
 
 
 def test_quoted_words_in_either_quote_style_and_not_apostrophes():

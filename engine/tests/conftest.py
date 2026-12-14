@@ -3,8 +3,8 @@ import os
 
 import pytest
 
-from dmlx import sysmem
-from dmlx.registry import GB, ComponentSpec, ModelSpec, Registry
+from difflx import sysmem
+from difflx.registry import GB, ComponentSpec, ModelSpec, Registry
 
 
 def fake_spec(model_id: str, tasks=("t2i", "edit"), te=2.0, tr=2.0, vae=0.2, refs=3) -> ModelSpec:
@@ -23,11 +23,11 @@ def fake_spec(model_id: str, tasks=("t2i", "edit"), te=2.0, tr=2.0, vae=0.2, ref
 
 @pytest.fixture
 def make_engine(tmp_path, monkeypatch):
-    monkeypatch.setenv("DMLX_HOME", str(tmp_path))
+    monkeypatch.setenv("DIFFLX_HOME", str(tmp_path))
     # Never load a real prompt assistant from the Hugging Face cache; tests install a stub.
-    monkeypatch.setenv("DMLX_PROMPT_ASSISTANT", "off")
-    from dmlx.engine import Engine
-    from dmlx.results import ResultStore
+    monkeypatch.setenv("DIFFLX_PROMPT_ASSISTANT", "off")
+    from difflx.engine import Engine
+    from difflx.results import ResultStore
 
     engines = []
 
@@ -62,7 +62,7 @@ def make_engine(tmp_path, monkeypatch):
 def client_for():
     from fastapi.testclient import TestClient
 
-    from dmlx.api import create_app
+    from difflx.api import create_app
 
     def make(engine, token=None):
         return TestClient(create_app(engine, token=token or ""))
@@ -70,4 +70,4 @@ def client_for():
     return make
 
 
-os.environ.setdefault("DMLX_HOME", "/tmp/dmlx-test-home")
+os.environ.setdefault("DIFFLX_HOME", "/tmp/difflx-test-home")

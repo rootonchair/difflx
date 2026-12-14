@@ -3,13 +3,13 @@
 **Status:** Open (from the competitor comparison, 2026-11-02).
 
 ## Why
-LoRA is table stakes in ComfyUI, Draw Things (which also trains LoRAs on-device) and InvokeAI. dMLX can
+LoRA is table stakes in ComfyUI, Draw Things (which also trains LoRAs on-device) and InvokeAI. diffLX can
 add something none of them do: the agent chooses the LoRA (and its strength) from the message, like it
 chooses the image model in Auto.
 
 ## Today
-`engine/src/dmlx/catalog.py` refuses LoRA repos: "ControlNet and LoRA repos are add-ons, not full models;
-dMLX does not support them yet."
+`engine/src/difflx/catalog.py` refuses LoRA repos: "ControlNet and LoRA repos are add-ons, not full models;
+diffLX does not support them yet."
 
 ## To do
 - [ ] Check mflux's LoRA support for FLUX.2 Klein and Z-Image, and its memory cost.

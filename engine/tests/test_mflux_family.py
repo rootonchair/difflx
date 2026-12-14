@@ -6,9 +6,9 @@ import mlx.core as mx
 import yaml
 from mlx import nn
 
-from dmlx.adapters.base import GenRequest
-from dmlx.adapters.mflux_family import MfluxFamilyAdapter, _PromptCache
-from dmlx.registry import _parse
+from difflx.adapters.base import GenRequest
+from difflx.adapters.mflux_family import MfluxFamilyAdapter, _PromptCache
+from difflx.registry import _parse
 
 SPEC = yaml.safe_load("""
 id: fake-family
@@ -167,7 +167,7 @@ def test_the_prompt_cache_is_bounded():
 
 
 def test_find_stacks_finds_nested_block_lists():
-    from dmlx.adapters.streaming import find_stacks
+    from difflx.adapters.streaming import find_stacks
 
     class Inner(nn.Module):
         def __init__(self):
@@ -186,7 +186,7 @@ def test_find_stacks_finds_nested_block_lists():
 
 
 def test_stacks_from_the_weight_index():
-    from dmlx.adapters.streaming import stacks_from_index
+    from difflx.adapters.streaming import stacks_from_index
 
     class Index:
         names = [f"language_model.model.layers.{i}.mlp.weight" for i in range(6)]
@@ -242,7 +242,7 @@ def test_an_encode_method_with_a_positional_prompt_is_cached(tmp_path):
 
 
 def test_a_streamed_block_keeps_its_block_type():
-    from dmlx.adapters.streaming import StreamedBlock, stand_in
+    from difflx.adapters.streaming import StreamedBlock, stand_in
 
     class DualBlock(nn.Module):
         def __init__(self):
@@ -258,7 +258,7 @@ def test_a_streamed_block_keeps_its_block_type():
 
 
 def test_a_family_minimum_size_generates_larger_and_scales_down(tmp_path):
-    from dmlx.adapters.mflux_family import _at_least
+    from difflx.adapters.mflux_family import _at_least
 
     assert _at_least(512, 512, 640) == (640, 640)
     assert _at_least(512, 768, 640) == (640, 960)
@@ -311,7 +311,7 @@ defaults: { steps: 20, guidance: 7.0, width: 64, height: 64 }
 
 def test_both_transformers_count_together_in_the_low_memory_plans():
     # Ideogram 4 runs its conditional and unconditional transformers in the same loop.
-    from dmlx.memory import GB, MemoryManager
+    from difflx.memory import GB, MemoryManager
 
     spec = _parse(TWO_TRANSFORMERS)
     assert spec.parts("denoise") == ["conditional_transformer", "unconditional_transformer"]
@@ -346,7 +346,7 @@ def test_a_preset_family_passes_the_nearest_preset_instead_of_steps(tmp_path):
 
 
 def test_a_family_hook_runs_before_a_parts_weights_go_in(tmp_path):
-    from dmlx.adapters.mflux_adapter import _MfluxAdapterBase
+    from difflx.adapters.mflux_adapter import _MfluxAdapterBase
 
     calls = []
 

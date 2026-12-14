@@ -6,8 +6,8 @@ import logging
 import shutil
 import sys
 
-from dmlx.engine import Engine
-from dmlx.memory import GB
+from difflx.engine import Engine
+from difflx.memory import GB
 
 logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
 out, source = sys.argv[1], "img_20261109_354c54fbed4c"

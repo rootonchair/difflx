@@ -39,7 +39,7 @@ or provider failure still falls back to manual workflow selection.
 ```bash
 cd engine
 uv sync --extra local-llm
-uv run --extra local-llm python -m dmlx.routing.evaluate \
-  --local-llm-model-path "$HOME/Library/Application Support/dMLX/checkpoints/qwen3-4b-instruct-2507-4bit" \
+uv run --extra local-llm python -m difflx.routing.evaluate \
+  --local-llm-model-path "$HOME/Library/Application Support/diffLX/checkpoints/qwen3-4b-instruct-2507-4bit" \
   --local-llm-revision 50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b
 ```

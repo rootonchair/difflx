@@ -22,7 +22,7 @@ Implemented in the initial slice:
 - Independent OpenAI-compatible prompt enhancement with Ask/Auto modes,
   reviewed suggestions, model-aware negative prompting, and reproducible
   compiler metadata.
-- A local-checkpoint-only `dmlx bench-seedvr2` spike command that measures
+- A local-checkpoint-only `difflx bench-seedvr2` spike command that measures
   2x/3x/4x runtime, peak MLX allocation, pressure, swap growth, and UI probe
   latency without exposing or downloading the model.
 - Sequential multi-step execution with `$step_id` artifact references,
@@ -51,7 +51,7 @@ SeedVR2 benchmarking and enablement, and model-backed prompt quality evaluation.
 
 ## 1. Objective
 
-Evolve dMLX from two hard-coded tasks (`t2i` and `edit`) into a chat-driven,
+Evolve diffLX from two hard-coded tasks (`t2i` and `edit`) into a chat-driven,
 capability-aware workflow system that supports:
 
 1. Editing a source image after cropping, painting, sketching, or masking it.
@@ -111,7 +111,7 @@ With no explicit attachment:
 
 - The existing FLUX.2 adapter already passes an ordered list of image paths to
   `Flux2KleinEdit`; this is enough for ordered multi-reference editing.
-- The built-in FLUX.2 Klein model accepts up to three image inputs in dMLX.
+- The built-in FLUX.2 Klein model accepts up to three image inputs in diffLX.
 - FLUX.2 does not support a separate negative prompt. Negative-prompt UI must be
   capability-gated rather than globally enabled.
 - The pinned mflux package contains SeedVR2 3B/7B upscaling code. It is a
@@ -152,7 +152,7 @@ Composer text + ordered attachments + editor document
 ```
 
 The decision model never returns executable arbitrary JSON. It selects among
-candidate operations supplied by dMLX. The engine constructs and validates the
+candidate operations supplied by diffLX. The engine constructs and validates the
 final plan.
 
 ### 4.1 Intelligence providers
@@ -185,7 +185,7 @@ OpenAI-compatible server implements it. Output negotiation follows this order:
 4. Plain JSON with local schema validation and at most one repair retry.
 
 All returned operations, input IDs, parameters, and step counts are validated
-against dMLX's candidate set and capability registry. Schema compliance is not
+against diffLX's candidate set and capability registry. Schema compliance is not
 authorization to execute an unsupported plan.
 
 Provider configuration includes base URL, model ID, API style, optional API
@@ -328,7 +328,7 @@ Engine:
 
 App:
 
-- Add Codable equivalents in `DMLXKit`.
+- Add Codable equivalents in `DiffLXKit`.
 - Preserve decoding of existing `Turn` and `ImageVersion` JSON. New fields must
   have defaults or custom decoding so old sessions continue to load.
 
@@ -560,16 +560,16 @@ Gate:
 Engine additions:
 
 ```text
-engine/src/dmlx/workflow.py
-engine/src/dmlx/capabilities.py
-engine/src/dmlx/routing/base.py
-engine/src/dmlx/routing/deterministic.py
-engine/src/dmlx/intelligence/local_llm.py
-engine/src/dmlx/intelligence/base.py
-engine/src/dmlx/intelligence/openai_compatible.py
-engine/src/dmlx/prompting/base.py
-engine/src/dmlx/prompting/passthrough.py
-engine/src/dmlx/adapters/seedvr2.py
+engine/src/difflx/workflow.py
+engine/src/difflx/capabilities.py
+engine/src/difflx/routing/base.py
+engine/src/difflx/routing/deterministic.py
+engine/src/difflx/intelligence/local_llm.py
+engine/src/difflx/intelligence/base.py
+engine/src/difflx/intelligence/openai_compatible.py
+engine/src/difflx/prompting/base.py
+engine/src/difflx/prompting/passthrough.py
+engine/src/difflx/adapters/seedvr2.py
 engine/tests/fixtures/routing.jsonl
 engine/tests/test_workflow.py
 engine/tests/test_routing.py
@@ -578,39 +578,39 @@ engine/tests/test_routing.py
 Likely engine modifications:
 
 ```text
-engine/src/dmlx/api.py
-engine/src/dmlx/engine.py
-engine/src/dmlx/memory.py
-engine/src/dmlx/registry.py
-engine/src/dmlx/results.py
-engine/src/dmlx/adapters/base.py
-engine/src/dmlx/adapters/mflux_adapter.py
-engine/src/dmlx/models/*.yaml
+engine/src/difflx/api.py
+engine/src/difflx/engine.py
+engine/src/difflx/memory.py
+engine/src/difflx/registry.py
+engine/src/difflx/results.py
+engine/src/difflx/adapters/base.py
+engine/src/difflx/adapters/mflux_adapter.py
+engine/src/difflx/models/*.yaml
 ```
 
 App additions:
 
 ```text
-app/Sources/DMLXKit/Workflow.swift
-app/Sources/DMLXKit/Capabilities.swift
-app/Sources/DMLXKit/IntelligenceProvider.swift
-app/Sources/dMLX/Editor/EditorDocument.swift
-app/Sources/dMLX/Editor/EditorView.swift
-app/Sources/dMLX/Editor/CanvasView.swift
-app/Sources/dMLX/Views/RouteChooser.swift
-app/Tests/DMLXKitTests/WorkflowTests.swift
+app/Sources/DiffLXKit/Workflow.swift
+app/Sources/DiffLXKit/Capabilities.swift
+app/Sources/DiffLXKit/IntelligenceProvider.swift
+app/Sources/diffLX/Editor/EditorDocument.swift
+app/Sources/diffLX/Editor/EditorView.swift
+app/Sources/diffLX/Editor/CanvasView.swift
+app/Sources/diffLX/Views/RouteChooser.swift
+app/Tests/DiffLXKitTests/WorkflowTests.swift
 ```
 
 Likely app modifications:
 
 ```text
-app/Sources/DMLXKit/Models.swift
-app/Sources/DMLXKit/EngineClient.swift
-app/Sources/DMLXKit/Routing.swift
-app/Sources/dMLX/AppModel.swift
-app/Sources/dMLX/Views/ComposerView.swift
-app/Sources/dMLX/Views/TurnView.swift
-app/Sources/DMLXKit/Store.swift
+app/Sources/DiffLXKit/Models.swift
+app/Sources/DiffLXKit/EngineClient.swift
+app/Sources/DiffLXKit/Routing.swift
+app/Sources/diffLX/AppModel.swift
+app/Sources/diffLX/Views/ComposerView.swift
+app/Sources/diffLX/Views/TurnView.swift
+app/Sources/DiffLXKit/Store.swift
 ```
 
 ## 9. Testing matrix
@@ -683,7 +683,7 @@ Do not lock these choices without prototypes and measurements:
 - Whether the semantic router should execute on MLX GPU, CPU, or a validated
   Core ML/Neural Engine export.
 - Which OpenAI-compatible local or remote models produce sufficiently reliable
-  route decisions and prompt enhancements; dMLX should not hard-code one.
+  route decisions and prompt enhancements; diffLX should not hard-code one.
 - Which compatibility level (`json_schema`, tool call, or validated JSON) each
   target self-hosted server actually supports.
 - Whether SeedVR2 3B is safe and useful on 16 GB hardware.

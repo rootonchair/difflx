@@ -13,8 +13,8 @@ def test_downloader_progress_and_completion(tmp_path):
 
     script = """
 import time
-from dmlx import downloads
-from dmlx.registry import ComponentSpec, ModelSpec
+from difflx import downloads
+from difflx.registry import ComponentSpec, ModelSpec
 spec = ModelSpec(id="tiny", name="Tiny", adapter="fake", repo="hf-internal-testing/tiny-sd-pipe",
                  license="apache-2.0", tasks=["t2i"], defaults={},
                  components={n: ComponentSpec(n, "encode") for n in ("text_encoder", "unet", "vae")})
@@ -34,7 +34,7 @@ print("ok")
 
 
 def _real_engine():
-    from dmlx.engine import Engine
+    from difflx.engine import Engine
 
     engine = Engine()
     spec = engine.registry.get("flux2-klein-4b")
@@ -99,7 +99,7 @@ def test_banded_decode_matches_full_decode():
     import numpy as np
     from mflux.models.flux2.model.flux2_vae.vae import Flux2VAE
 
-    from dmlx.adapters import banded_vae
+    from difflx.adapters import banded_vae
 
     engine = _real_engine()
     captured = {}

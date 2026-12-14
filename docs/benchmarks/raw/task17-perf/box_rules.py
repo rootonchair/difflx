@@ -1,7 +1,7 @@
 """Jazz-poster captions from each local agent: box-rule breaks with the new checks off (before) and on (after)."""
 import json, re, sys, time
-from dmlx import paths; paths.use_own_caches()
-from dmlx.prompting import formats, local_vlm
+from difflx import paths; paths.use_own_caches()
+from difflx.prompting import formats, local_vlm
 
 PROMPTS = [
     'A poster for a jazz night on Friday with the title "JAZZ NIGHT" and the line "FRIDAY 9 PM".',

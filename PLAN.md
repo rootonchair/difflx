@@ -1,7 +1,7 @@
-# dMLX — Plan to first beta (v0.1-beta)
+# diffLX — Plan to first beta (v0.1-beta)
 
 Owner of all implementation: Claude. Owner of decisions, approvals, and hardware access: Vincent.
-Companion docs: `dmlx-spec.md` (what and why), prototype: https://claude.ai/artifact/An8GqnnPUboCtw1JUASYEM
+Companion docs: `difflx-spec.md` (what and why), prototype: https://claude.ai/artifact/An8GqnnPUboCtw1JUASYEM
 
 ## Status (2026-10-19)
 
@@ -49,11 +49,11 @@ Video, brush masks/inpainting (stretch only), upscaling, LoRA, mlx-gen / mlx-vid
 ## 2. Architecture and repo layout
 
 ```
-dmlx/
-├── dmlx-spec.md, PLAN.md, LICENSE (Apache-2.0), README.md
-├── engine/                      # Python, uv project, package `dmlx`
+difflx/
+├── difflx-spec.md, PLAN.md, LICENSE (Apache-2.0), README.md
+├── engine/                      # Python, uv project, package `difflx`
 │   ├── pyproject.toml / uv.lock
-│   ├── src/dmlx/
+│   ├── src/difflx/
 │   │   ├── api/                 # FastAPI app, routes, SSE events, auth token
 │   │   ├── scheduler.py         # single GPU worker, job queue, cancel
 │   │   ├── memory/              # budget, admission, pressure monitor, strategies, MLX limits
@@ -62,12 +62,12 @@ dmlx/
 │   │   ├── cache/               # component cache (LRU, pin), prompt-embed cache
 │   │   ├── results.py           # result store: ids, files, embedded params
 │   │   ├── downloads.py         # HF downloads with progress + resume
-│   │   └── cli.py               # dmlx serve | pull | bench | nohang
+│   │   └── cli.py               # difflx serve | pull | bench | nohang
 │   ├── models/*.yaml            # model specs
 │   └── tests/                   # unit (fake adapter), integration (real models, marked)
 ├── app/                         # SwiftUI, macOS 15+, generated with XcodeGen
 │   ├── project.yml
-│   ├── Sources/dMLX/
+│   ├── Sources/diffLX/
 │   │   ├── Engine/              # process lifecycle, API client, SSE client
 │   │   ├── Store/               # SQLite (GRDB): sessions, turns, versions
 │   │   ├── Routing/             # intent rules (pure, unit-tested)
@@ -86,7 +86,7 @@ dmlx/
 - **Engine:** Python 3.12, FastAPI + SSE, one GPU worker thread (one denoise loop at a time), mflux pinned to an exact version.
 - **App ↔ engine:** HTTP on `127.0.0.1:<random port>` + bearer token passed at launch; same API documented for third-party clients.
 - **App launches the engine** as a child process (dev: `uv run`; release: bundled interpreter). Health check, restart with backoff, kill on quit.
-- **Storage:** `~/Library/Application Support/dMLX/` — `db.sqlite`, `results/` (PNG with params embedded), models in the Hugging Face cache layout.
+- **Storage:** `~/Library/Application Support/diffLX/` — `db.sqlite`, `results/` (PNG with params embedded), models in the Hugging Face cache layout.
 
 ## 3. No-hang design (the core requirement)
 
@@ -96,7 +96,7 @@ dmlx/
 | MLX limits | `mx.set_memory_limit` and `mx.set_cache_limit` per strategy; `mx.set_wired_limit` kept conservative; `mx.clear_cache()` after freeing components. |
 | Pressure guard | Poll `kern.memorystatus_vm_pressure_level` + `vm.swapusage` every 250 ms during jobs. *Warn* → finish current step, free non-essential components, drop to slower strategy. *Critical* or swap delta over cap → cancel the job, free everything, report. |
 | GPU fairness | Evaluate per step (and per block in sequential mode) to keep command buffers short; optional "Keep my Mac responsive" setting adds yields between steps. |
-| Verification | `dmlx nohang <model> <task>`: runs a job while sampling pressure level, swap delta, and main-thread timer jitter of a probe process; emits pass/fail. 16 GB emulation = ballast process holding ~8 GB wired + engine told the machine has 16 GB. |
+| Verification | `difflx nohang <model> <task>`: runs a job while sampling pressure level, swap delta, and main-thread timer jitter of a probe process; emits pass/fail. 16 GB emulation = ballast process holding ~8 GB wired + engine told the machine has 16 GB. |
 
 ## 4. Milestones
 
@@ -111,7 +111,7 @@ Each milestone ends with a demo artifact and its gate. I report results (numbers
 ### B1 — Measure and de-risk (spec M0, image only)
 - Download Z-Image Turbo and FLUX.2 Klein 4B (q4/q8); confirm licenses and record them.
 - Read mflux internals: can text encoder / transformer / VAE be loaded and freed separately? Document the hooks needed.
-- Build `tools/nohang` (ballast + sampler) and `dmlx bench` (load time, time to first image, s/step, peak memory, pressure, swap).
+- Build `tools/nohang` (ballast + sampler) and `difflx bench` (load time, time to first image, s/step, peak memory, pressure, swap).
 - Run the matrix: {model} × {t2i, edit} × {eager, sequential} × {24 GB native, 16 GB emulation}.
 - Packaging spike: bundle python-build-standalone + mlx + mflux into a test `.app`, ad-hoc sign, launch from Finder; record size and cold start.
 - **Gate (go/no-go):** both defaults complete t2i and edit under 16 GB emulation without critical pressure in at least one strategy. Output: `docs/benchmarks/b1.md`. If it fails, we stop and fix the strategy before any UI work.

@@ -13,7 +13,7 @@ const file = download.url.split('/').pop();
 <StarlightPage
   frontmatter={{
     title: 'Your download is starting',
-    description: 'Download dMLX, then open it the first time.',
+    description: 'Download diffLX, then open it the first time.',
     pagefind: false,
     tableOfContents: false,
     head: [
@@ -22,23 +22,23 @@ const file = download.url.split('/').pop();
     ],
   }}
 >
-  <p>dMLX {download.tag}{download.sizeMB ? ` (${download.sizeMB} MB)` : ''} is downloading. If nothing happens, <a href={download.url} download={file}>download the .dmg</a>. Other versions are on <a href={releasesPage}>GitHub Releases</a>.</p>
+  <p>diffLX {download.tag}{download.sizeMB ? ` (${download.sizeMB} MB)` : ''} is downloading. If nothing happens, <a href={download.url} download={file}>download the .dmg</a>. Other versions are on <a href={releasesPage}>GitHub Releases</a>.</p>
 
-  <h2 id="open-the-first-time">Install and open dMLX the first time</h2>
+  <h2 id="open-the-first-time">Install and open diffLX the first time</h2>
 
   <Steps>
     <ol>
-      <li>Open the downloaded <code>.dmg</code> and drag <strong>dMLX</strong> onto the <strong>Applications</strong> folder.</li>
-      <li>Open <strong>dMLX</strong> from Applications. macOS shows a warning that it can't verify the app. Click <strong>Done</strong>.</li>
-      <li>Open <strong>System Settings → Privacy &amp; Security</strong>. Scroll down to the message about dMLX and click <strong>Open Anyway</strong>, then enter your password.</li>
-      <li>dMLX opens. You only do this once. On first start, it recommends an image model and an agent for your Mac. Click <strong>Download</strong>.</li>
+      <li>Open the downloaded <code>.dmg</code> and drag <strong>diffLX</strong> onto the <strong>Applications</strong> folder.</li>
+      <li>Open <strong>diffLX</strong> from Applications. macOS shows a warning that it can't verify the app. Click <strong>Done</strong>.</li>
+      <li>Open <strong>System Settings → Privacy &amp; Security</strong>. Scroll down to the message about diffLX and click <strong>Open Anyway</strong>, then enter your password.</li>
+      <li>diffLX opens. You only do this once. On first start, it recommends an image model and an agent for your Mac. Click <strong>Download</strong>.</li>
     </ol>
   </Steps>
 
   <Aside title="Why the warning?">
     The beta is not notarized by Apple yet, so macOS asks you to confirm the first launch. Right-click → Open
     no longer skips the warning on macOS 15 and later. As an alternative to Open Anyway, run this in Terminal:
-    <code>xattr -dr com.apple.quarantine /Applications/dMLX.app</code>
+    <code>xattr -dr com.apple.quarantine /Applications/diffLX.app</code>
   </Aside>
 
   <p>Next: <a href="/docs/getting-started/">Getting started</a> · <a href="/docs/known-issues/">Known issues</a></p>

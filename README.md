@@ -1,21 +1,21 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="The dMLX app icon: a light blue half sun over three rows of rippled water, on a dark navy tile."></p>
+<p align="center"><img src="docs/icon.png" width="128" alt="The diffLX app icon: a light blue half sun over three rows of rippled water, on a dark navy tile."></p>
 
-# dMLX
+# diffLX
 
-Make and edit images just by asking, fully on your Mac. dMLX is free and open source: no account, no
+Make and edit images just by asking, fully on your Mac. diffLX is free and open source: no account, no
 cloud, no subscription and no per-image fees. It is a native macOS app and a local engine.
 The engine uses [MLX](https://github.com/ml-explore/mlx) and [mflux](https://github.com/filipstrand/mflux).
 A small agent on your Mac plans each message.
 
-**You can use your Mac while dMLX works.**
+**You can use your Mac while diffLX works.**
 
-> **Status: v0.1 beta 5.** dMLX makes only images (it generates and edits them). Video is planned.
+> **Status: v0.1 beta 5.** diffLX makes only images (it generates and edits them). Video is planned.
 > The app is not notarized yet.
 > Refer to the [release notes](docs/RELEASE_NOTES.md) and the [known issues](docs/KNOWN_ISSUES.md).
 
 <p align="center">
   <img src="docs/screenshots/chat-edit-versions.jpg" width="760"
-       alt="A dMLX chat. The message 'make the boat red' changes a wooden rowboat on a misty mountain lake to red. The result is Image 2, 'Edited from image 1', with the versions v1 and v2. The screenshot also shows the Variations, Crop / Draw and Save buttons, the suggestion chips, and the message box with the size and model menus.">
+       alt="A diffLX chat. The message 'make the boat red' changes a wooden rowboat on a misty mountain lake to red. The result is Image 2, 'Edited from image 1', with the versions v1 and v2. The screenshot also shows the Variations, Crop / Draw and Save buttons, the suggestion chips, and the message box with the size and model menus.">
 </p>
 
 ## Highlights
@@ -29,7 +29,7 @@ A small agent on your Mac plans each message.
   send a greeting or a question about the app, the agent replies and does not make an image.
 - **It does not start a job that would freeze your Mac.** The engine does a check of the memory before
   each image job. If memory is low, the engine loads models in parts. The engine stops a job before macOS
-  starts to swap. dMLX is for Macs with 16 GB of memory or more.
+  starts to swap. diffLX is for Macs with 16 GB of memory or more.
 - **When words are not enough, circle it.** In Crop / Draw, crop the image and paint a mark on the part to
   change. Then write what to do. The original image does not change.
 - **Drag text and objects into place. The rest stays.** With MOSS Image, Ideogram 4 or FIBO 2, the agent
@@ -190,7 +190,7 @@ You can attach a maximum of 3 images with the paper clip or with drag and drop. 
 
 ### The app keeps every version
 
-**Variations** adds v2, v3 and more to a result. Click v1 or v2 to show a version. You can edit each version. The save button writes the image to Pictures/dMLX with its prompt and seed.
+**Variations** adds v2, v3 and more to a result. Click v1 or v2 to show a version. You can edit each version. The save button writes the image to Pictures/diffLX with its prompt and seed.
 
 <img src="docs/screenshots/versions.jpg" width="480" alt="Image 2, 'Edited from image 1', a red rowboat on a misty mountain lake. Below it: the v1 and v2 buttons (v2 is selected), Variations, Crop / Draw and the save button.">
 
@@ -202,7 +202,7 @@ For a title in the image, the agent selected Qwen Image 2.1, because this model 
 
 ### Add models
 
-Use the search field to find community versions of the supported families. You can also paste a Hugging Face repo. Before the download, dMLX makes sure that it can use the repo. It also shows the download size and the license.
+Use the search field to find community versions of the supported families. You can also paste a Hugging Face repo. Before the download, diffLX makes sure that it can use the repo. It also shows the download size and the license.
 
 <img src="docs/screenshots/add-model.jpg" width="480" alt="The Add a model window. It has a search field and community versions of FLUX.2 Klein, Z-Image Turbo and other models, with Add and Download.">
 
@@ -271,27 +271,27 @@ uses simple rules to route messages. For more data, refer to
 
 ## Install
 
-1. Download `dMLX-<version>-macos-arm64.dmg` from [the dMLX website](https://www.dmlx.app/download/) or from
-   [GitHub Releases](https://github.com/rootonchair/dmlx/releases), which also has a `.zip` of the same app.
-2. Open the `.dmg` and drag `dMLX.app` onto the Applications folder.
-3. The beta is not notarized, so macOS blocks it the first time. Open `dMLX.app` once, then click **Done** in
+1. Download `diffLX-<version>-macos-arm64.dmg` from [the diffLX website](https://difflx.dmlx.app/download/) or from
+   [GitHub Releases](https://github.com/rootonchair/difflx/releases), which also has a `.zip` of the same app.
+2. Open the `.dmg` and drag `diffLX.app` onto the Applications folder.
+3. The beta is not notarized, so macOS blocks it the first time. Open `diffLX.app` once, then click **Done** in
    the warning. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to
-   the message about dMLX. Confirm with your password. (Right-click → Open does not work on macOS 15 and later.)
-   As an alternative, run `xattr -dr com.apple.quarantine /Applications/dMLX.app` in Terminal.
-4. When you start dMLX for the first time, it recommends an image model and an agent model for your Mac, and
+   the message about diffLX. Confirm with your password. (Right-click → Open does not work on macOS 15 and later.)
+   As an alternative, run `xattr -dr com.apple.quarantine /Applications/diffLX.app` in Terminal.
+4. When you start diffLX for the first time, it recommends an image model and an agent model for your Mac, and
    shows the total download size. Click **Download**. You can change either model, or skip the agent, and
-   change them later in **Settings**. After this step, dMLX operates offline.
+   change them later in **Settings**. After this step, diffLX operates offline.
 
 ## Uninstall
 
-Select **dMLX → Uninstall dMLX…**, or **Settings → General → Uninstall dMLX…**. dMLX shows how much space it
+Select **diffLX → Uninstall diffLX…**, or **Settings → General → Uninstall diffLX…**. diffLX shows how much space it
 uses, and after you confirm, it deletes all of its models, your chats and images, its settings and its API
-keys. Then it moves `dMLX.app` to the Trash. Save the images that you want to keep before you start.
+keys. Then it moves `diffLX.app` to the Trash. Save the images that you want to keep before you start.
 
-If you drag `dMLX.app` to the Trash, macOS keeps the models and your data. To delete them after that, delete
-`~/Library/Application Support/dMLX`. To delete only one model, use **Remove…** in **Settings → Models**.
+If you drag `diffLX.app` to the Trash, macOS keeps the models and your data. To delete them after that, delete
+`~/Library/Application Support/diffLX`. To delete only one model, use **Remove…** in **Settings → Models**.
 
-## How to use dMLX
+## How to use diffLX
 
 - **To make an image:** describe it. **To change an image:** write what to change. **To start again:**
   describe a different image.
@@ -300,7 +300,7 @@ If you drag `dMLX.app` to the Trash, macOS keeps the models and your data. To de
 - **To use your own images:** attach a maximum of 3 images from your Mac with the paper clip. As an
   alternative, drop the images on the message box. A prepared image from Crop / Draw is one of the 3.
 - **Variations** adds v2, v3… to a result. **Crop / Draw** crops a result or paints on it, and then attaches
-  the prepared image. The save button writes the image to Pictures/dMLX with its prompt and seed.
+  the prepared image. The save button writes the image to Pictures/diffLX with its prompt and seed.
 - **Edit Prompt…** on one of your messages runs the image of that message again with the new words.
 - While the app makes an image, the send button changes to **Stop**. You can write your next message during
   this time.
@@ -322,16 +322,16 @@ If you drag `dMLX.app` to the Trash, macOS keeps the models and your data. To de
 accepts any Hugging Face repo in mflux format. One adapter runs all of these families from mflux's own
 model classes, so a new mflux family needs a table entry and a memory measurement
 ([`docs/benchmarks/families.md`](docs/benchmarks/families.md)).
-Before dMLX downloads a repo, it does a check of the family, size and license. If a license has
-restrictions, dMLX asks you to accept it. **Remove…** deletes the files of a model. dMLX puts the weights in
-its own folder, `~/Library/Application Support/dMLX/models-cache`, in the standard Hugging Face layout, so
-**Uninstall dMLX…** can delete all of them. The app bundle never contains weights. When dMLX starts, it moves
+Before diffLX downloads a repo, it does a check of the family, size and license. If a license has
+restrictions, diffLX asks you to accept it. **Remove…** deletes the files of a model. diffLX puts the weights in
+its own folder, `~/Library/Application Support/diffLX/models-cache`, in the standard Hugging Face layout, so
+**Uninstall diffLX…** can delete all of them. The app bundle never contains weights. When diffLX starts, it moves
 its models from the shared Hugging Face cache (`~/.cache/huggingface`) into its own folder. This includes models
-from versions before 0.1.0 beta 5, and models that another tool downloaded first. dMLX does not download them
+from versions before 0.1.0 beta 5, and models that another tool downloaded first. diffLX does not download them
 again, but the other tool does if it needs them. In Auto,
 the engine uses Qwen Image 2.1 only if the agent selects it for a message.
 
-## How dMLX controls memory
+## How diffLX controls memory
 
 Before each job, the engine calculates the memory that the job needs. The engine compares this value with
 the memory that it can use *without* a need for macOS to compress or swap other apps. The engine also
@@ -349,7 +349,7 @@ no strategy fits, the engine refuses the job and shows a clear message. **Try an
 mode that uses the least memory. While a job runs, the engine monitors memory pressure and swap-ins. The
 engine stops the job before the Mac starts to hang. The engine removes the agent from memory before each
 image job. Then the engine waits until that memory is free again. For more data, refer to
-[`dmlx-spec.md`](dmlx-spec.md) §8, [`docs/benchmarks/b1.md`](docs/benchmarks/b1.md),
+[`difflx-spec.md`](difflx-spec.md) §8, [`docs/benchmarks/b1.md`](docs/benchmarks/b1.md),
 [`b2.md`](docs/benchmarks/b2.md) and [`agent-16gb.md`](docs/benchmarks/agent-16gb.md).
 
 ## Build from source
@@ -369,7 +369,7 @@ tools/bundle_app.sh --dmg --zip
 To score the agent with the routing eval and placeholder images, run this command:
 
 ```bash
-cd engine && uv run --extra local-llm python -m dmlx.prompting.agent_eval --model qwen3-vl-8b-instruct-4bit
+cd engine && uv run --extra local-llm python -m difflx.prompting.agent_eval --model qwen3-vl-8b-instruct-4bit
 ```
 
 ## Engine API
@@ -377,9 +377,9 @@ cd engine && uv run --extra local-llm python -m dmlx.prompting.agent_eval --mode
 To run the engine without the app, use these commands:
 
 ```bash
-cd engine && uv run dmlx serve --port 8642
+cd engine && uv run difflx serve --port 8642
 curl -s localhost:8642/v1/images/generations -H 'content-type: application/json' \
-  -d '{"prompt":"a rowboat on a lake at dawn","size":"1024x1024"}' | jq '.dmlx'
+  -d '{"prompt":"a rowboat on a lake at dawn","size":"1024x1024"}' | jq '.difflx'
 ```
 
 | Method | Path | Notes |
@@ -409,12 +409,12 @@ these environment variables.
 
 | Variable | Use |
 |---|---|
-| `DMLX_PROMPT_ASSISTANT_MODEL` | Agent model id (for example, `ministral-3-3b-instruct-2512-4bit`) |
-| `DMLX_PROMPT_ASSISTANT=off` | Sets the agent to off |
-| `DMLX_ROUTER_BASE_URL`, `DMLX_ROUTER_MODEL`, `DMLX_ROUTER_API_KEY`, `DMLX_ROUTER_TIMEOUT` | Routes messages without the agent, through any OpenAI-compatible chat server (HTTPS, or HTTP on loopback) |
-| `DMLX_ROUTER_PROVIDER=local-llm`, `DMLX_LOCAL_LLM_MODEL_PATH`, `DMLX_LOCAL_LLM_REVISION` | Routes messages without the agent, through a local Qwen checkpoint ("Local Qwen MLX" in the app) |
-| `DMLX_PROMPT_BASE_URL`, `DMLX_PROMPT_MODEL`, `DMLX_PROMPT_API_KEY`, `DMLX_PROMPT_TIMEOUT` | Prompt enhancement through an OpenAI-compatible server |
-| `DMLX_HOME` | The data folder (default `~/Library/Application Support/dMLX`). The models go in its `models-cache` folder |
+| `DIFFLX_PROMPT_ASSISTANT_MODEL` | Agent model id (for example, `ministral-3-3b-instruct-2512-4bit`) |
+| `DIFFLX_PROMPT_ASSISTANT=off` | Sets the agent to off |
+| `DIFFLX_ROUTER_BASE_URL`, `DIFFLX_ROUTER_MODEL`, `DIFFLX_ROUTER_API_KEY`, `DIFFLX_ROUTER_TIMEOUT` | Routes messages without the agent, through any OpenAI-compatible chat server (HTTPS, or HTTP on loopback) |
+| `DIFFLX_ROUTER_PROVIDER=local-llm`, `DIFFLX_LOCAL_LLM_MODEL_PATH`, `DIFFLX_LOCAL_LLM_REVISION` | Routes messages without the agent, through a local Qwen checkpoint ("Local Qwen MLX" in the app) |
+| `DIFFLX_PROMPT_BASE_URL`, `DIFFLX_PROMPT_MODEL`, `DIFFLX_PROMPT_API_KEY`, `DIFFLX_PROMPT_TIMEOUT` | Prompt enhancement through an OpenAI-compatible server |
+| `DIFFLX_HOME` | The data folder (default `~/Library/Application Support/diffLX`). The models go in its `models-cache` folder |
 | `HF_HUB_CACHE` | If you set it, the engine downloads models to this Hugging Face cache, and does not move models |
 
 If you set API keys in the app, the app keeps them in the macOS Keychain. When the agent plans, the engine
@@ -426,7 +426,7 @@ one retry, the app asks the user and does not guess.
 
 ```
 engine/   Python engine (FastAPI + MLX via mflux), the planning agent, evals, tests
-app/      SwiftUI app (DMLXKit library + app target), tests
+app/      SwiftUI app (DiffLXKit library + app target), tests
 tools/    bundle_app.sh (release), dev/ helpers (run_app.sh, the scripted dev harness)
 docs/     release notes, known issues, benchmarks, screenshots
 tasks/    open and finished agent tasks, with their results

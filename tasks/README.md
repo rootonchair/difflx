@@ -1,6 +1,6 @@
 # Tasks
 
-Open problems in the planning agent (`engine/src/dmlx/prompting/agent.py`), from the review on 2026-10-25
+Open problems in the planning agent (`engine/src/difflx/prompting/agent.py`), from the review on 2026-10-25
 (03–09), and product gaps from the competitor comparison on 2026-11-02 (10–16, in priority order).
 One file per task; update its **Status** line as work lands.
 
@@ -19,7 +19,7 @@ One file per task; update its **Status** line as work lands.
 | 13 | [Faster turns: previews and a planner that stays loaded](13-faster-turns.md) | Open |
 | 14 | [Upscale and restore as a chat action](14-upscale-as-a-chat-action.md) | Open: a SeedVR2 adapter exists |
 | 15 | [New model families faster](15-new-model-families.md) | Done: generic adapter; ERNIE, MOSS, FLUX.3, Boogu, Iris, Krea 2 added |
-| 16 | [dMLX as a tool server for other local agents](16-tool-server-for-other-agents.md) | Open |
+| 16 | [diffLX as a tool server for other local agents](16-tool-server-for-other-agents.md) | Open |
 | 17 | [Structured JSON prompts (FIBO, Ideogram 4, MOSS Image)](17-structured-json-prompts.md) | Done: MOSS Image, FIBO 2, Ideogram 4; layouts, Auto memory fit, tested in 7 rounds, all fixes in; edits keeping boxes are task 18 |
 | 18 | [Layout: next features](18-layout-features.md) | Open: moving a box in words, edits that keep the caption, FIBO Edit |
 | 19 | [Fixes from the smoke test](19-smoke-test-fixes.md) | Done: Stop frees memory, resumable downloads, HEIC, first-run sheet, texts; tested in 7 rounds |

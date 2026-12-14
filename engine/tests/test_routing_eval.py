@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from dmlx.intelligence.base import Decision
-from dmlx.routing.evaluate import KeywordBaseline, evaluate, load_examples
-from dmlx.routing.router import WorkflowRouter
+from difflx.intelligence.base import Decision
+from difflx.routing.evaluate import KeywordBaseline, evaluate, load_examples
+from difflx.routing.router import WorkflowRouter
 
 
 def test_routing_eval_dataset_covers_required_classes():

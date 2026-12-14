@@ -92,7 +92,7 @@ its old speed note to the new note, as MOSS's 50 → 30 did (`registry._RETIRED_
 
 ## In-app checks (DevHarness), 2026-11-09
 
-The real app (`tools/dev/run_app.sh`, `DMLX_HARNESS`), Qwen3-VL 8B agent, 1024 px, a scratch data folder
+The real app (`tools/dev/run_app.sh`, `DIFFLX_HARNESS`), Qwen3-VL 8B agent, 1024 px, a scratch data folder
 whose model cache links to the user's models (nothing moved). Flow: "a poster for a jazz night with the words
 "JAZZ NIGHT" and "FRIDAY 9 PM"" → Crop / Draw → Layout: move "FRIDAY 9 PM" to the bottom right and describe
 it as "hand-painted pink neon script" → Redraw with layout → "make it warmer". Screenshots are in the
@@ -102,7 +102,7 @@ scratchpad (`app-ideogram*`, `app-moss`, `app-klein`), not tracked; only the ima
 |---|---|---|
 | First poster | ✅ title and date in their boxes; caption 12.1 s; 312 s | ✅ three boxes followed; 292 s |
 | Redraw: date moved to the bottom right | ✅ lands there, in the user's pink neon script; title kept | ✅ lands there, in pink neon script; title and band kept |
-| "make it warmer", Edit on Auto | ❌ the agent picked Qwen Image 2.1 for the edit, refused: needs 9.5 GB, 7.6 GB usable (nothing of dMLX's was resident: the agent is unloaded before each job and Ideogram's parts were freed) | not checked on Auto (see the note below) |
+| "make it warmer", Edit on Auto | ❌ the agent picked Qwen Image 2.1 for the edit, refused: needs 9.5 GB, 7.6 GB usable (nothing of diffLX's was resident: the agent is unloaded before each job and Ideogram's parts were freed) | not checked on Auto (see the note below) |
 | "make it warmer", Edit = FLUX.2 Klein 9B | colours warmer, title and date in place, the date still pink neon; Klein painted a face into the empty background; 74 s | ✅ colours warmer, every element in place; the date's pink neon became yellow; 73 s |
 | Boxes kept after "make it warmer" | ❌ the edit result has no layout (an edit does not carry the caption or boxes) | ❌ same |
 

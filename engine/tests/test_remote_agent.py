@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from dmlx.intelligence.base import IntelligenceError
-from dmlx.prompting import remote_agent
-from dmlx.prompting.remote_agent import RemoteAgent, RemoteConfig
+from difflx.intelligence.base import IntelligenceError
+from difflx.prompting import remote_agent
+from difflx.prompting.remote_agent import RemoteAgent, RemoteConfig
 
 MESSAGES = [{"role": "system", "content": "You plan."}, {"role": "user", "content": "make the boat red"}]
 

@@ -1,4 +1,4 @@
-// Draws the dMLX app icon ("Still Water") and writes app/Resources/AppIcon.icns (via iconutil)
+// Draws the diffLX app icon ("Still Water") and writes app/Resources/AppIcon.icns (via iconutil)
 // and docs/icon.png. The vector sources are in docs/brand/.
 //   swift tools/dev/make_icon.swift
 import AppKit

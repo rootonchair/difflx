@@ -2,24 +2,24 @@
 import PackageDescription
 
 let package = Package(
-    name: "dMLX",
+    name: "diffLX",
     platforms: [.macOS(.v15)],
     products: [
-        .executable(name: "dMLX", targets: ["dMLX"]),
-        .library(name: "DMLXKit", targets: ["DMLXKit"]),
+        .executable(name: "diffLX", targets: ["diffLX"]),
+        .library(name: "DiffLXKit", targets: ["DiffLXKit"]),
     ],
     targets: [
         .target(
-            name: "DMLXKit",
+            name: "DiffLXKit",
             linkerSettings: [.linkedLibrary("sqlite3"), .linkedFramework("Security")]
         ),
         .executableTarget(
-            name: "dMLX",
-            dependencies: ["DMLXKit"]
+            name: "diffLX",
+            dependencies: ["DiffLXKit"]
         ),
         .testTarget(
-            name: "DMLXKitTests",
-            dependencies: ["DMLXKit"]
+            name: "DiffLXKitTests",
+            dependencies: ["DiffLXKit"]
         ),
     ],
     swiftLanguageModes: [.v5]

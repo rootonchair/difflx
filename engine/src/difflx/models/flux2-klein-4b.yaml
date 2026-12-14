@@ -1,0 +1,32 @@
+id: flux2-klein-4b
+name: FLUX.2 Klein 4B
+adapter: mflux.flux2_klein
+repo: mflux-community/flux2-klein-4b-mflux-q4
+quantization: 4
+agent_note: "Fast (about 20-40 s); good all-round for new images and edits with up to 3 images, and for drawings, art and illustration; weak at drawing exact words, and less lifelike for photos than a model made for them."
+license: apache-2.0
+tasks: [t2i, edit]
+max_references: 3
+capabilities:
+  image.generate:
+    inputs: {}
+    prompt: { positive: true, negative: false }
+  image.edit:
+    inputs:
+      image: { min: 1, max: 3, ordered: true }
+    prompt: { positive: true, negative: false }
+# Download size (GiB) of the repo files, shown before the model is downloaded.
+download_gb: 4.3
+download_bytes: 4619704206  # exact, from Hugging Face (decimal GB shown)
+min_ram_gb: 16
+components:
+  text_encoder: { phase: encode, share_key: qwen3-4b-q4, stream: [layers] }
+  transformer:  { phase: denoise, stream: [transformer_blocks, single_transformer_blocks] }
+  vae:          { phase: decode, keep: true }
+defaults: { steps: 4, guidance: 1.0, width: 1024, height: 1024 }
+# Working memory measured on M5 at 1024x1024 (docs/benchmarks/b1.md); scales with pixel count.
+activation_gb_per_mp: 1.4
+decode_gb_per_mp: 8.6
+decode_tiled_gb_per_mp: 2.4
+# Banded exact decode (difflx/adapters/banded_vae.py): 0.37 GB at 512x512, 1.11 GB at 1024x1024.
+decode_banded_gb_per_mp: 1.2

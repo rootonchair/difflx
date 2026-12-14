@@ -1,7 +1,7 @@
 ---
 // One chat message, start to finish, as the engine does it:
-//   engine/src/dmlx/prompting/agent.py  (what the agent sees, its look/read_chat tools, the plan and its checks)
-//   engine/src/dmlx/engine.py           (unload the agent, memory plan, run the image job)
+//   engine/src/difflx/prompting/agent.py  (what the agent sees, its look/read_chat tools, the plan and its checks)
+//   engine/src/difflx/engine.py           (unload the agent, memory plan, run the image job)
 // Two lanes (the agent, then the image job) with a running example. Wide on desktop, stacked on phones.
 type Stage = { n: number; title: string; tag?: string; items: [string, string][]; eg: string };
 const agent: Stage[] = [

@@ -7,9 +7,9 @@ import time
 from PIL import Image
 
 from conftest import fake_spec
-from dmlx.adapters.fake import FakeAdapter
-from dmlx.registry import GB
-from dmlx.memory import JobGuard, Plan, PressureMonitor
+from difflx.adapters.fake import FakeAdapter
+from difflx.registry import GB
+from difflx.memory import JobGuard, Plan, PressureMonitor
 
 
 def _gen(client, **body):
@@ -23,8 +23,8 @@ def test_generate_returns_openai_shape(make_engine, client_for):
     body = res.json()
     image = Image.open(io.BytesIO(base64.b64decode(body["data"][0]["b64_json"])))
     assert image.size == (512, 512)
-    assert body["dmlx"]["strategy"] == "eager"
-    assert set(body["dmlx"]["loads"]) == {"text_encoder", "transformer", "vae"}
+    assert body["difflx"]["strategy"] == "eager"
+    assert set(body["difflx"]["loads"]) == {"text_encoder", "transformer", "vae"}
     rid = body["data"][0]["result_id"]
     assert client.get(f"/v1/results/{rid}").status_code == 200
     assert client.get(f"/v1/results/{rid}/meta").json()["seed"] == 1
@@ -34,7 +34,7 @@ def test_warm_second_request_has_no_loads(make_engine, client_for):
     client = client_for(make_engine())
     _gen(client)
     second = _gen(client, prompt="a different boat").json()
-    assert second["dmlx"]["loads"] == []
+    assert second["difflx"]["loads"] == []
 
 
 def test_edit_with_source_id_and_errors(make_engine, client_for):
@@ -88,8 +88,8 @@ def test_files_that_are_not_images_get_a_clear_415(make_engine, client_for, capl
     client = client_for(make_engine())
     heic = b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic" + b"\x00" * 64
     cases = [
-        ("notes.txt", b"just some words", "notes.txt is not an image dMLX can open"),
-        ("fake.png", b"\x89PNG\r\n\x1a\nbroken", "fake.png is not an image dMLX can open"),
+        ("notes.txt", b"just some words", "notes.txt is not an image diffLX can open"),
+        ("fake.png", b"\x89PNG\r\n\x1a\nbroken", "fake.png is not an image diffLX can open"),
         ("IMG_0001.HEIC", heic, "IMG_0001.HEIC is a HEIC photo"),
         ("photo", heic, "photo is a HEIC photo"),  # found by its bytes, not its name
     ]
@@ -167,7 +167,7 @@ def test_sequential_when_tight(make_engine, client_for):
     engine = make_engine(headroom_gb=2.5)
     client = client_for(engine)
     body = _gen(client).json()
-    assert body["dmlx"]["strategy"] == "sequential"
+    assert body["difflx"]["strategy"] == "sequential"
     resident = {r["component"] for r in engine.memory.resident_components()}
     assert resident == {"vae"}  # big components freed after their phase
 
@@ -176,7 +176,7 @@ def test_phase_free_keeps_transformer(make_engine, client_for):
     engine = make_engine(headroom_gb=3.5)
     client = client_for(engine)
     body = _gen(client).json()
-    assert body["dmlx"]["strategy"] == "phase_free"
+    assert body["difflx"]["strategy"] == "phase_free"
     resident = {r["component"] for r in engine.memory.resident_components()}
     assert resident == {"vae", "transformer"}
 
@@ -210,7 +210,7 @@ def test_insufficient_memory_is_readable(make_engine, client_for):
 
 
 def test_an_image_job_waits_for_memory_that_is_coming_back(make_engine, client_for, monkeypatch):
-    import dmlx.engine as engine_module
+    import difflx.engine as engine_module
 
     monkeypatch.setattr(engine_module, "RECLAIM_POLL_S", 0.01)
     engine = make_engine()
@@ -221,9 +221,9 @@ def test_an_image_job_waits_for_memory_that_is_coming_back(make_engine, client_f
 
 def test_force_runs_anyway(make_engine, client_for):
     client = client_for(make_engine(headroom_gb=1.0))
-    res = _gen(client, dmlx={"force": True})
+    res = _gen(client, difflx={"force": True})
     assert res.status_code == 200
-    assert res.json()["dmlx"]["forced"] is True
+    assert res.json()["difflx"]["forced"] is True
 
 
 def test_eviction_of_other_model(make_engine, client_for):
@@ -232,9 +232,9 @@ def test_eviction_of_other_model(make_engine, client_for):
     state = {"room": 6.0 * GB}
     engine.memory.headroom = lambda: int(state["room"] - engine.memory.resident_bytes())
     client = client_for(engine)
-    assert _gen(client).json()["dmlx"]["strategy"] == "eager"
+    assert _gen(client).json()["difflx"]["strategy"] == "eager"
     body = _gen(client, model="fake-b").json()
-    assert any(e.startswith("fake-a/") for e in body["dmlx"]["evicted"])
+    assert any(e.startswith("fake-a/") for e in body["difflx"]["evicted"])
     assert "fake-b" in engine.memory.resident_models()
 
 
@@ -288,7 +288,7 @@ def test_a_load_during_a_job_is_refused(make_engine, client_for):
         res = client.post("/admin/models/b/load", json={"pin": True})
         assert res.status_code == 409, res.text
         assert res.json()["error"] == {"code": "job_running",
-                                       "message": "dMLX is busy with a job or the assistant; load the model after it finishes."}
+                                       "message": "diffLX is busy with a job or the assistant; load the model after it finishes."}
         assert parts("a") == {"text_encoder", "transformer", "vae"}
         assert parts("b") == set()
         assert not engine.memory.is_pinned("b")
@@ -335,7 +335,7 @@ def test_model_specific_minimum_steps_is_validated_before_queueing(make_engine, 
 
 
 def test_builtin_registry_parses():
-    from dmlx.registry import Registry
+    from difflx.registry import Registry
 
     reg = Registry.load_builtin()
     assert reg.get("flux2-klein-4b").supports("edit")
@@ -356,7 +356,7 @@ def test_builtin_registry_parses():
 
 
 def test_sysmem_snapshot():
-    from dmlx import sysmem
+    from difflx import sysmem
 
     snap = sysmem.snapshot()
     assert snap.total > 4 * GB and snap.available >= 0
@@ -365,7 +365,7 @@ def test_sysmem_snapshot():
 
 
 def test_new_pressure_window_drops_previous_job_swap_samples():
-    from dmlx import sysmem
+    from difflx import sysmem
 
     old = sysmem.MemorySnapshot(1, 1, 0, 0, 0, sysmem.PRESSURE_NORMAL, swapins=0, taken=1.0)
     current = sysmem.MemorySnapshot(
@@ -387,9 +387,9 @@ def test_new_pressure_window_drops_previous_job_swap_samples():
 def test_cached_prompt_skips_encoder_in_planning(make_engine, client_for):
     engine = make_engine(headroom_gb=2.5)  # only sequential fits when the encoder must load
     client = client_for(engine)
-    first = _gen(client, prompt="same prompt").json()["dmlx"]
+    first = _gen(client, prompt="same prompt").json()["difflx"]
     assert first["strategy"] == "sequential" and "text_encoder" in first["loads"]
-    second = _gen(client, prompt="same prompt").json()["dmlx"]
+    second = _gen(client, prompt="same prompt").json()["difflx"]
     assert "text_encoder" not in second["loads"]
     assert second["embed_cache"]["hits"] >= 1
 
@@ -417,18 +417,18 @@ def test_low_memory_decode_only_when_tight(make_engine, client_for):
     roomy_engine = make_engine(headroom_gb=64)
     roomy_engine.memory.total = 64 * GB
     roomy = client_for(roomy_engine)
-    assert _gen(roomy).json()["dmlx"]["decode_mode"] == "full"
+    assert _gen(roomy).json()["difflx"]["decode_mode"] == "full"
     def large_spec():
         spec = fake_spec("fake-a")
         spec.activation_gb_per_mp, spec.decode_gb_per_mp, spec.decode_tiled_gb_per_mp = 0.4, 0.8, 0.4
         return spec
 
     tight = client_for(make_engine(specs=[large_spec()], headroom_gb=4.0))
-    body = _gen(tight, size="2048x2048").json()["dmlx"]  # full decode would need ~3.4 GB * margin
+    body = _gen(tight, size="2048x2048").json()["difflx"]  # full decode would need ~3.4 GB * margin
     assert body["strategy"] == "sequential" and body["decode_mode"] == "tiled"
     banded_spec = large_spec()
     banded_spec.decode_banded_gb_per_mp = 0.2
-    body = _gen(client_for(make_engine(specs=[banded_spec], headroom_gb=4.0)), size="2048x2048").json()["dmlx"]
+    body = _gen(client_for(make_engine(specs=[banded_spec], headroom_gb=4.0)), size="2048x2048").json()["difflx"]
     assert body["decode_mode"] == "banded"
 
 
@@ -459,7 +459,7 @@ def test_a_mac_coming_back_from_swap_is_not_stopped(make_engine):
 def test_swapin_with_rising_pressure_or_growing_swap_still_stops(make_engine):
     from dataclasses import replace
 
-    from dmlx import sysmem
+    from difflx import sysmem
 
     for change in ({"pressure": sysmem.PRESSURE_WARN}, {"swap_used_plus": int(0.6 * GB)}):
         engine = make_engine()
@@ -514,7 +514,7 @@ def test_streamed_is_the_cheapest_refusal(make_engine):
 
 
 def _inspection(repo="someone/flux2-klein-9b-mflux-q4"):
-    from dmlx import catalog
+    from difflx import catalog
 
     return catalog.Inspection(repo=repo, id=catalog._slug(repo), name="FLUX.2 Klein 9B (4-bit)", family="flux2-klein",
                               mflux_config="flux2_klein_9b", tasks=["t2i", "edit"], license="other",
@@ -523,7 +523,7 @@ def _inspection(repo="someone/flux2-klein-9b-mflux-q4"):
 
 
 def test_add_and_remove_a_model(make_engine, monkeypatch, tmp_path):
-    from dmlx import catalog, downloads
+    from difflx import catalog, downloads
 
     engine = make_engine()
     monkeypatch.setattr(catalog, "inspect", lambda text: _inspection())
@@ -540,8 +540,8 @@ def test_add_and_remove_a_model(make_engine, monkeypatch, tmp_path):
 
 
 def test_builtin_models_keep_their_entry_and_busy_models_are_protected(make_engine, monkeypatch):
-    from dmlx import downloads
-    from dmlx.engine import RequestError
+    from difflx import downloads
+    from difflx.engine import RequestError
 
     engine = make_engine()
     try:

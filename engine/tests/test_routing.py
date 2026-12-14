@@ -3,14 +3,14 @@ import urllib.error
 
 import pytest
 
-from dmlx.intelligence.base import Decision
-from dmlx.intelligence.base import IntelligenceError
-from dmlx.intelligence.openai_compatible import OpenAICompatibleProvider
-from dmlx.intelligence.local_llm import LocalLLMDecisionProvider
-from dmlx.routing import WorkflowRouter
-from dmlx.engine import _router_from_environment
+from difflx.intelligence.base import Decision
+from difflx.intelligence.base import IntelligenceError
+from difflx.intelligence.openai_compatible import OpenAICompatibleProvider
+from difflx.intelligence.local_llm import LocalLLMDecisionProvider
+from difflx.routing import WorkflowRouter
+from difflx.engine import _router_from_environment
 from conftest import fake_spec
-from dmlx.capabilities import CapabilitySpec, InputConstraint
+from difflx.capabilities import CapabilitySpec, InputConstraint
 
 
 class FakeProvider:
@@ -348,9 +348,9 @@ def test_openai_provider_sends_bearer_auth(monkeypatch):
 
 
 def test_router_can_be_configured_with_openai_compatible_environment(monkeypatch):
-    monkeypatch.setenv("DMLX_ROUTER_BASE_URL", "http://localhost:1234/v1")
-    monkeypatch.setenv("DMLX_ROUTER_MODEL", "small-router")
-    monkeypatch.setenv("DMLX_ROUTER_API_KEY", "secret")
+    monkeypatch.setenv("DIFFLX_ROUTER_BASE_URL", "http://localhost:1234/v1")
+    monkeypatch.setenv("DIFFLX_ROUTER_MODEL", "small-router")
+    monkeypatch.setenv("DIFFLX_ROUTER_API_KEY", "secret")
     router = _router_from_environment()
     assert router.provider is not None
     assert router.provider.model == "small-router"
@@ -358,15 +358,15 @@ def test_router_can_be_configured_with_openai_compatible_environment(monkeypatch
 
 
 def test_partial_router_environment_falls_back_to_manual(monkeypatch):
-    monkeypatch.setenv("DMLX_ROUTER_BASE_URL", "http://localhost:1234/v1")
-    monkeypatch.delenv("DMLX_ROUTER_MODEL", raising=False)
+    monkeypatch.setenv("DIFFLX_ROUTER_BASE_URL", "http://localhost:1234/v1")
+    monkeypatch.delenv("DIFFLX_ROUTER_MODEL", raising=False)
     assert _router_from_environment().provider is None
 
 
 def test_router_can_be_explicitly_disabled_despite_inherited_remote_settings(monkeypatch):
-    monkeypatch.setenv("DMLX_ROUTER_PROVIDER", "disabled")
-    monkeypatch.setenv("DMLX_ROUTER_BASE_URL", "https://example.com/v1")
-    monkeypatch.setenv("DMLX_ROUTER_MODEL", "inherited-model")
+    monkeypatch.setenv("DIFFLX_ROUTER_PROVIDER", "disabled")
+    monkeypatch.setenv("DIFFLX_ROUTER_BASE_URL", "https://example.com/v1")
+    monkeypatch.setenv("DIFFLX_ROUTER_MODEL", "inherited-model")
     assert _router_from_environment().provider is None
 
 
@@ -450,9 +450,9 @@ def test_local_llm_rejects_unknown_input(tmp_path):
 
 
 def test_local_llm_router_can_be_configured_from_environment(monkeypatch, tmp_path):
-    monkeypatch.setenv("DMLX_ROUTER_PROVIDER", "local-llm")
-    monkeypatch.setenv("DMLX_LOCAL_LLM_MODEL_PATH", str(tmp_path))
-    monkeypatch.setenv("DMLX_LOCAL_LLM_REVISION", "pinned-commit")
+    monkeypatch.setenv("DIFFLX_ROUTER_PROVIDER", "local-llm")
+    monkeypatch.setenv("DIFFLX_LOCAL_LLM_MODEL_PATH", str(tmp_path))
+    monkeypatch.setenv("DIFFLX_LOCAL_LLM_REVISION", "pinned-commit")
     router = _router_from_environment()
     assert isinstance(router.provider, LocalLLMDecisionProvider)
     assert router.provider.revision == "pinned-commit"

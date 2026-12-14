@@ -10,7 +10,7 @@ Command:
 
 ```bash
 cd engine
-DMLX_HOME=<isolated-temporary-directory> uv run dmlx bench \
+DIFFLX_HOME=<isolated-temporary-directory> uv run difflx bench \
   --model flux2-klein-4b --strategy auto --size 512x512 --runs 10
 ```
 

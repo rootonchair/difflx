@@ -2,7 +2,7 @@
 when it won't fit, also when only one model fits and the agent is offered none. Real agent (Ministral 3B),
 real models; headroom capped so that FLUX.2 Klein 9B won't fit for an edit and Klein 4B will."""
 import logging, time
-from dmlx.engine import Engine
+from difflx.engine import Engine
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 GB = 1024**3
 e = Engine()

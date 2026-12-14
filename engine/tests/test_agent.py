@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from dmlx.prompting import agent
-from dmlx.prompting.local_vlm import LocalVLMPromptProvider
+from difflx.prompting import agent
+from difflx.prompting.local_vlm import LocalVLMPromptProvider
 
 CANDIDATES = ["image.edit", "image.generate"]
 STATE = {"message": "more", "current_result_id": "img_2", "attachments": [], "history": [
@@ -133,7 +133,7 @@ class _Replies:
         return self.replies[min(len(self.calls), len(self.replies)) - 1]
 
     def enhance(self, text, **_):
-        from dmlx.prompting.compiler import CompiledPrompt
+        from difflx.prompting.compiler import CompiledPrompt
         return CompiledPrompt(f"described: {text}", None, "test")
 
 
@@ -375,7 +375,7 @@ def test_a_planned_prompt_runs_once_and_keeps_the_users_words(make_engine, clien
 def test_agent_eval_dataset_is_well_formed():
     from pathlib import Path
 
-    from dmlx.prompting.agent_eval import load, state_for
+    from difflx.prompting.agent_eval import load, state_for
 
     cases = load(Path(__file__).parents[1] / "evals" / "agent-routing.jsonl")
     assert len(cases) >= 30 and len({c["id"] for c in cases}) == len(cases)
@@ -388,7 +388,7 @@ def test_agent_eval_dataset_is_well_formed():
 
 
 def test_a_loaded_assistant_only_needs_room_for_its_working_memory(tmp_path):
-    from dmlx.prompting.local_vlm import ACTIVATION_BYTES
+    from difflx.prompting.local_vlm import ACTIVATION_BYTES
 
     (tmp_path / "model.safetensors").write_bytes(b"x" * 4096)
     assistant = LocalVLMPromptProvider(tmp_path, loader=lambda _p: (object(), object()),
@@ -399,12 +399,12 @@ def test_a_loaded_assistant_only_needs_room_for_its_working_memory(tmp_path):
 
 
 def test_the_user_picks_the_agent_model(make_engine, client_for, tmp_path, monkeypatch):
-    from dmlx.prompting import local_vlm
+    from difflx.prompting import local_vlm
 
     engine = make_engine()
     client = client_for(engine)
     status = client.get("/admin/prompt-assistant").json()
-    from dmlx import sysmem
+    from difflx import sysmem
 
     assert status["selected"] == local_vlm.default_model(sysmem.total_memory())
     listed = {m.id for m in local_vlm.MODELS.values() if m.listed}
@@ -417,14 +417,14 @@ def test_the_user_picks_the_agent_model(make_engine, client_for, tmp_path, monke
     (tmp_path / "vlm4" / "model.safetensors").write_bytes(b"x")
     monkeypatch.setattr(local_vlm, "locate", lambda model_id=local_vlm.DEFAULT_MODEL:
                         tmp_path / "vlm4" if model_id == small else None)
-    monkeypatch.setenv("DMLX_PROMPT_ASSISTANT", "on")
+    monkeypatch.setenv("DIFFLX_PROMPT_ASSISTANT", "on")
     monkeypatch.setattr("importlib.util.find_spec", lambda name, *a: object())
     status = client.post("/admin/prompt-assistant/select", json={"model": small}).json()
 
     assert status["selected"] == small and status["installed"]
     assert engine.prompt_assistant.name.startswith(f"local-vlm:{small}@")
     assert json.loads((tmp_path / "prompt-assistant.json").read_text()) == {"model": small}
-    from dmlx.engine import selected_assistant_model
+    from difflx.engine import selected_assistant_model
     assert selected_assistant_model() == small  # kept for the next launch
 
 
@@ -437,7 +437,7 @@ def test_an_unlisted_agent_still_works_for_whoever_picked_it(make_engine, client
 
 
 def test_smaller_macs_default_to_a_smaller_agent():
-    from dmlx.prompting import local_vlm
+    from difflx.prompting import local_vlm
 
     assert local_vlm.default_model(16 * 1024**3) == local_vlm.SMALL_MAC_MODEL
     assert local_vlm.default_model(24 * 1024**3) == local_vlm.DEFAULT_MODEL

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build dist/dMLX.app: Swift app + a relocatable Python with the engine installed inside it.
+# Build dist/diffLX.app: Swift app + a relocatable Python with the engine installed inside it.
 #
 #   tools/bundle_app.sh            # build the .app
-#   tools/bundle_app.sh --dmg      # also produce dist/dMLX-<version>-macos-arm64.dmg (the website's download)
-#   tools/bundle_app.sh --zip      # also produce dist/dMLX-<version>-macos-arm64.zip
+#   tools/bundle_app.sh --dmg      # also produce dist/diffLX-<version>-macos-arm64.dmg (the website's download)
+#   tools/bundle_app.sh --zip      # also produce dist/diffLX-<version>-macos-arm64.zip
 #   tools/bundle_app.sh --dmg --zip
 #
 # Requirements: Xcode command line tools, uv. Signs ad-hoc (no Apple Developer ID needed).
@@ -11,20 +11,20 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
-APP="$DIST/dMLX.app"
+APP="$DIST/diffLX.app"
 PY_VERSION="3.13"
 VERSION="$(grep -m1 '^version' "$ROOT/engine/pyproject.toml" | sed -E 's/version = "(.*)"/\1/')"
 # Packages the engine never imports at runtime (mflux pulls them in for PyTorch-format checkpoints).
 EXCLUDE='^(torch|sympy|networkx|mpmath|opencv-python|matplotlib|contourpy|cycler|kiwisolver|pyparsing|fonttools)=='
 
 echo "==> Building Swift app (release)"
-(cd "$ROOT/app" && swift build -c release --product dMLX)
-BIN="$(cd "$ROOT/app" && swift build -c release --product dMLX --show-bin-path)/dMLX"
+(cd "$ROOT/app" && swift build -c release --product diffLX)
+BIN="$(cd "$ROOT/app" && swift build -c release --product diffLX --show-bin-path)/diffLX"
 
 echo "==> Assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/engine"
-cp "$BIN" "$APP/Contents/MacOS/dMLX"
+cp "$BIN" "$APP/Contents/MacOS/diffLX"
 sed "s/__VERSION__/$VERSION/g" "$ROOT/app/Resources/Info.plist" > "$APP/Contents/Info.plist"
 if [ -f "$ROOT/app/Resources/AppIcon.icns" ]; then
   cp "$ROOT/app/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
@@ -70,7 +70,7 @@ uv pip install --python "$PY" --no-cache --break-system-packages --no-deps "$ROO
 rm -f "$REQ" "$REQ.rest"
 
 echo "==> Smoke-testing the bundled engine"
-"$PY" -I -c "import dmlx, dmlx.api, dmlx.adapters.mflux_adapter, mflux.models.flux2.variants, mflux.models.z_image.variants.z_image, mlx_lm, mlx_vlm; print('engine import ok', dmlx.__version__)"
+"$PY" -I -c "import difflx, difflx.api, difflx.adapters.mflux_adapter, mflux.models.flux2.variants, mflux.models.z_image.variants.z_image, mlx_lm, mlx_vlm; print('engine import ok', difflx.__version__)"
 
 echo "==> Cleaning bytecode caches"
 find "$APP/Contents/Resources/engine" -name "__pycache__" -type d -prune -exec rm -rf {} +
@@ -78,7 +78,7 @@ find "$APP/Contents/Resources/engine" -name "__pycache__" -type d -prune -exec r
 echo "==> Signing (ad-hoc)"
 find "$APP/Contents/Resources/engine" \( -name "*.so" -o -name "*.dylib" \) -print0 | xargs -0 -n 50 codesign --force --sign - --timestamp=none 2>/dev/null
 find "$APP/Contents/Resources/engine/python/bin" -type f -perm +111 -print0 | xargs -0 -n 50 codesign --force --sign - --timestamp=none 2>/dev/null || true
-codesign --force --sign - --timestamp=none "$APP/Contents/MacOS/dMLX"
+codesign --force --sign - --timestamp=none "$APP/Contents/MacOS/diffLX"
 codesign --force --sign - --timestamp=none "$APP"
 codesign --verify --verbose=1 "$APP" 2>&1 | tail -1
 
@@ -87,13 +87,13 @@ du -sh "$APP"
 for arg in "$@"; do
   case "$arg" in
     --zip)
-      ZIP="$DIST/dMLX-$VERSION-macos-arm64.zip"
+      ZIP="$DIST/diffLX-$VERSION-macos-arm64.zip"
       rm -f "$ZIP"
-      (cd "$DIST" && ditto -c -k --sequesterRsrc --keepParent dMLX.app "$ZIP")
+      (cd "$DIST" && ditto -c -k --sequesterRsrc --keepParent diffLX.app "$ZIP")
       (cd "$DIST" && shasum -a 256 "$(basename "$ZIP")" | tee "$(basename "$ZIP").sha256")
       ;;
     --dmg)
-      "$ROOT/tools/make_dmg.sh" "$APP" "$DIST/dMLX-$VERSION-macos-arm64.dmg"
+      "$ROOT/tools/make_dmg.sh" "$APP" "$DIST/diffLX-$VERSION-macos-arm64.dmg"
       ;;
   esac
 done

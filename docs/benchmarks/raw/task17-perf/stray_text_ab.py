@@ -6,8 +6,8 @@ import json
 import shutil
 import sys
 
-from dmlx.engine import Engine
-from dmlx.prompting import formats
+from difflx.engine import Engine
+from difflx.prompting import formats
 
 meta = json.load(open(sys.argv[1]))
 out = sys.argv[2]

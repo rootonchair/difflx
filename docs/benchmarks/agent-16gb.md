@@ -1,7 +1,7 @@
 # Planning agent on the 16 GB tier
 
 Date: 2026-10-25  
-Machine: Apple Silicon Mac, 24 GB, run with `DMLX_EMULATE_TOTAL_GB=16`; everyday apps open (editor,
+Machine: Apple Silicon Mac, 24 GB, run with `DIFFLX_EMULATE_TOTAL_GB=16`; everyday apps open (editor,
 browser, chat), which left **4.7 to 6.0 GB available** by the engine's count (free + file cache).  
 Model: FLUX.2 Klein 4B q4, 1024×1024. Router: disabled; an unclear message is sent as an edit, as if
 the user clicked Edit.  

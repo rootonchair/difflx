@@ -1,6 +1,6 @@
 import argparse
 
-from dmlx.seedvr2_bench import add_seedvr2_bench_parser
+from difflx.seedvr2_bench import add_seedvr2_bench_parser
 
 
 def test_seedvr2_benchmark_requires_local_inputs():

@@ -1,5 +1,5 @@
 [project]
-name = "dmlx"
+name = "difflx"
 version = "0.1.0b5"
 description = "Local image generation server for Apple Silicon (MLX)"
 readme = "README.md"
@@ -27,7 +27,7 @@ local-llm = [
 ]
 
 [project.scripts]
-dmlx = "dmlx.cli:main"
+difflx = "difflx.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.11.1,<0.12.0"]

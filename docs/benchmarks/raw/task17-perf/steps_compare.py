@@ -10,8 +10,8 @@ import shutil
 import sys
 import time
 
-from dmlx.engine import Engine
-from dmlx.prompting import formats
+from difflx.engine import Engine
+from difflx.prompting import formats
 
 family, out, seed = sys.argv[1], sys.argv[2], int(sys.argv[3])
 step_counts = [int(s) for s in sys.argv[4:]]

@@ -16,7 +16,7 @@ rewrite prompt (`mflux/models/qwen21/.../grounding.py`) says text to draw goes "
 
 ## Remaining
 - [ ] Edit descriptions still quote replaced text in single quotes (`text-sign`: "currently reading
-      'DMLX'"). The rules say never to quote removed text; check whether the editor draws it.
+      'DIFFLX'"). The rules say never to quote removed text; check whether the editor draws it.
 - [x] Re-ran the NIGHT BLADE edit end to end (2026-10-25, Qwen Image 2.1 q4, seed 1206497696, 219 s).
       With the real card image, the agent's description still wrote `'NIGHT BLADE'` in single quotes,
       yet the title came out large, legible and gold at the top center (`img_20261025_415786bceea7`).
