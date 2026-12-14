@@ -1,17 +1,26 @@
 ---
 // The diffLX homepage. Screenshots come from the repo's docs/screenshots/ and are optimized at build time.
-import { Image, getImage } from 'astro:assets';
+// The hero window (web/src/assets/hero/) replays a real chat from the app: image 1 made from "a small wooden rowboat on a
+// still mountain lake at dawn", image 2 from "make the boat red", both FLUX.2 Klein 4B on an M5 Mac with 24 GB.
+import { Image } from 'astro:assets';
 import { latestDownload, releasesPage } from '../lib/release';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
 import AgentFlow from '../components/AgentFlow.astro';
 import Analytics from '@vercel/analytics/astro';
 import type { ImageMetadata } from 'astro';
+import lakeV1 from '../assets/hero/lake-v1.jpg';
+import lakeV2 from '../assets/hero/lake-v2.jpg';
+// Raw results from real chats in the app (FLUX.2 Klein 4B and Qwen Image 2.1 on an M5 Mac with 24 GB).
+import teapotWhite from '../assets/features/teapot-white.jpg';
+import teapotFloral from '../assets/features/teapot-floral.jpg';
+import teapotPlain from '../assets/features/teapot-plain.jpg';
+import teapotWood from '../assets/features/teapot-wood.jpg';
+import poster from '../assets/features/poster.jpg';
+import banner from '../assets/features/banner.jpg';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/newsreader';
 import '@fontsource/figtree/600.css';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../../docs/screenshots/*.jpg', { eager: true });
@@ -25,33 +34,26 @@ const site = new URL('/', Astro.site ?? 'https://difflx.dmlx.app').href;
 const repo = 'https://github.com/rootonchair/difflx';
 const releases = releasesPage;
 const download = await latestDownload();
-const downloadNote = [download.tag + (download.prerelease && !/alpha|beta|rc/.test(download.tag) ? ' (pre-release)' : ''), download.sizeMB && `${download.sizeMB} MB`, '.dmg'].filter(Boolean).join(' · ');
 // 'v0.1.0-beta5' -> 'v0.1 beta 5', from the release the Download button links to.
-const versionLabel = download.tag.replace(/^v(\d+\.\d+)\.0/, 'v$1').replace(/-(alpha|beta|rc)(\d+)$/, ' $1 $2');
+const versionLabel = download.tag.replace(/^v(\d+\.\d+)\.0/, 'v$1').replace(/-(alpha|beta|rc)(\d+)$/, ' $1 $2')
+  + (download.prerelease && !/alpha|beta|rc/.test(download.tag) ? ' (pre-release)' : '');
+const downloadNote = [versionLabel, download.sizeMB && `${download.sizeMB} MB`].filter(Boolean).join(', ');
 const title = 'diffLX · Make and edit images by chat. Free, private, on your Mac';
 const description = 'Make and edit images by chatting, all on your Mac. Free and open source. No account, no cloud, no subscription. Every version is kept. For Apple Silicon Macs.';
 
 const apiExample = '<span class="c"># from a clone of the repo: run the engine without the app</span>\ncd engine && uv run difflx serve --port 8642\n\n<span class="c"># make an image</span>\ncurl localhost:8642/v1/images/generations \\\n  -H <span class="s">\'content-type: application/json\'</span> \\\n  -d <span class="s">\'{"prompt": "a rowboat on a lake at dawn",\n       "size": "1024x1024"}\'</span>';
 
-// The removal examples' before and after results at full size (from the app's results folder), for the pairs.
+// The before and after pairs (from the app's results folder) and other raw results, at full size.
 const fulls = import.meta.glob<{ default: ImageMetadata }>('../assets/examples/full/*.jpg', { eager: true });
 const full = (name: string) => {
   const f = fulls[`../assets/examples/full/${name}.jpg`];
   if (!f) throw new Error(`web/src/assets/examples/full/${name}.jpg not found`);
   return f.default;
 };
-// Click to enlarge opens the example's app screenshot (docs/screenshots, taken at 2x) at full resolution.
-const zoomSrc = async (name: string) => (await getImage({ src: shot(name), format: 'webp', quality: 85 })).src;
-
-const examples = [
-  { img: 'use-remove-object', pair: true, q: 'remove the coffee mug', model: 'FLUX.2 Klein 4B', time: '36 s', alt: 'A desk with a laptop, mug and plant, then the same desk with no mug.' },
-  { img: 'use-remove-person', pair: true, q: 'remove the person', model: 'FLUX.2 Klein 4B', time: '40 s', alt: 'A beach at sunset with one person, then the same beach with no person.' },
-  { img: 'use-remove-text', pair: true, q: 'remove all the text from the window', model: 'Qwen Image 2.1', time: 'about 5 min', alt: 'A coffee shop window with painted lettering, then the same window with no lettering.' },
-  { img: 'use-poster', q: 'a jazz night poster, MIDNIGHT ECHO in large gold letters', model: 'Qwen Image 2.1', time: 'about 4 min', extra: 'Portrait', alt: 'An art deco jazz poster with MIDNIGHT ECHO in gold letters.' },
-  { img: 'use-banner', q: 'a bakery banner with the words FRESH BREAD DAILY', model: 'Qwen Image 2.1', time: 'about 4 min', extra: 'Landscape', alt: 'A wide bakery banner of loaves with FRESH BREAD DAILY at the top.' },
-  { img: 'versions', q: 'make a variation', model: 'Every result keeps v1, v2, v3', time: '', extra: 'Nothing is overwritten. Go back to any version.', alt: 'A red rowboat with version buttons v1 and v2, Variations and Crop / Draw.' },
+const smallPairs = [
+  { img: 'use-remove-object', q: 'remove the coffee mug', meta: 'FLUX.2 Klein 4B · 36 s', before: 'A desk by a window with a laptop, a plant and a coffee mug.', after: 'The same desk with no mug.' },
+  { img: 'use-remove-text', q: 'remove all the text from the window', meta: 'Qwen Image 2.1 · about 5 min', before: 'A coffee shop window with painted lettering, people walking past.', after: 'The same window with no lettering.' },
 ];
-const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
 ---
 <!doctype html>
 <html lang="en">
@@ -97,162 +99,437 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
 </nav>
 
 <header class="hero">
-  <div class="wrap">
-    <div class="hero-copy">
-      <span class="eyebrow">Free · Open source · No subscription · Native macOS app · {versionLabel}</span>
-      <h1>Make and edit images just by asking. <em>Free and private, on your Mac.</em></h1>
-      <p class="lede">Describe an image, then say what to change in plain words. diffLX works out which image you mean, writes the prompt, picks the model and keeps every version. No account, no cloud, no subscription, no per-image fees. Make as many images as you like.</p>
-      <div class="btns">
-        <a class="btn primary" href="/download/">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>
-          Download free for macOS
-        </a>
-        <a class="btn" href="/docs/getting-started/">Set up in three steps</a>
-      </div>
-      <p class="req">{downloadNote} · <a href={releases}>all releases</a></p>
-      <p class="req">Apple Silicon (M1 or newer) · macOS 15 or later · 16 GB of memory · about 7–11 GB of disk for models, downloaded on first start</p>
-      <p class="req">This is a beta: the agent can still pick the wrong image or model. <a href="/docs/known-issues/">Known issues</a></p>
+  <div class="wrap hero-copy">
+    <h1>Make and edit images by asking, privately on your Mac</h1>
+    <p class="lede">Describe an image, then say what to change in plain words. diffLX works out which image you mean, writes the prompt, picks the model and keeps every version. Free and open source, with no account, no cloud and no per-image fees.</p>
+    <div class="btns">
+      <a class="btn primary" href="/download/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.6zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>
+        Download free for macOS
+      </a>
+      <a class="btn" href="/docs/getting-started/">Set up in three steps</a>
     </div>
-    <div class="shot"><Image src={shot('chat-edit-versions')} widths={[800, 1200, 1600]} sizes="(max-width: 1120px) 100vw, 1088px" alt="A diffLX chat. The message 'make the boat red' turns a wooden rowboat on a misty mountain lake red. The result is Image 2, edited from image 1, with versions v1 and v2." loading="eager" fetchpriority="high" /></div>
+    <p class="req">{downloadNote} · Apple Silicon, macOS 15 or later, 16 GB of memory · <a href={releases}>All releases</a></p>
   </div>
+
+  <figure class="demo">
+    <div class="appwin" role="group" aria-label="An animated diffLX window: a first message makes image 1, a rowboat on a misty lake at dawn; a second message, make the boat red, edits it into image 2.">
+      <ol class="sr-only">
+        <li>You: a small wooden rowboat on a still mountain lake at dawn</li>
+        <li>diffLX, Image 1, generated: a small grey wooden rowboat on a still, misty mountain lake at dawn. FLUX.2 Klein 4B, 1024×1024, 15.7 s.</li>
+        <li>You: make the boat red</li>
+        <li>diffLX, Image 2, edited from image 1 · v1: the same lake and light, with the rowboat now red. FLUX.2 Klein 4B, edit, 35.2 s.</li>
+      </ol>
+      <div class="aw" aria-hidden="true">
+        <aside class="aw-side">
+          <div class="aw-lights"><i></i><i></i><i></i><svg class="aw-toggle" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9 5v14M5.5 8.5h1.5M5.5 11h1.5"/></svg></div>
+          <span class="aw-new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New creation</span>
+          <p class="aw-recent-h">Recent</p>
+          <span class="aw-recent"><span>a small wooden rowboat on…</span><b>···</b></span>
+          <div class="aw-status"><p><i></i>Ready</p></div>
+        </aside>
+        <div class="aw-main">
+          <div class="aw-view">
+            <div class="aw-scroll">
+              <div class="aw-empty">
+                <svg class="aw-mark" viewBox="0 0 64 64"><path d="M8 30A24 24 0 0 1 56 30Z" fill="#7db7e8"/><rect x="8" y="34" width="48" height="6" rx="3"/><rect x="13" y="43" width="17" height="6" rx="3"/><rect x="34" y="43" width="17" height="6" rx="3"/><rect x="22" y="52" width="20" height="6" rx="3"/></svg>
+                <p class="aw-empty-h">What should we make?</p>
+                <p class="aw-empty-p">Describe an image. Follow up in plain words to change it. Every result is kept as a version.</p>
+                <p class="aw-starters"><span>A ceramic mug on a linen tablecloth, soft window light</span><span>A fox logo, flat vector, two colors</span></p>
+              </div>
+              <div class="aw-msg" data-t="m1"><p class="aw-bubble">a small wooden rowboat on a still mountain lake at dawn</p><p class="aw-planning"><i class="aw-spin"></i>Planning…</p></div>
+              <div class="aw-turn" data-t="t1">
+                <p class="aw-head"><b>Image 1</b><span>Generated</span></p>
+                <div class="aw-img">
+                  <div class="aw-ph"><i class="aw-spin big"></i></div>
+                  <Image class="aw-res" src={lakeV1} widths={[480, 960]} sizes="(max-width: 760px) 86vw, 480px" alt="" loading="eager" fetchpriority="high" />
+                  <p class="aw-pill"><span class="aw-bar"><i></i></span><span class="aw-phase">Starting</span></p>
+                </div>
+                <p class="aw-btns"><span class="aw-cancel">Cancel</span><span class="aw-done">Variations</span><span class="aw-done">Crop / Draw</span><span class="aw-done aw-save"><svg viewBox="0 0 24 24"><path d="M12 4v10m-4-4 4 4 4-4M6 17v2h12v-2"/></svg></span></p>
+                <p class="aw-meta">FLUX.2 Klein 4B · 1024×1024 · seed 646640555<span class="aw-secs"> · 15.7 s</span></p>
+              </div>
+              <div class="aw-msg" data-t="m2"><p class="aw-bubble">make the boat red</p><p class="aw-planning"><i class="aw-spin"></i>Planning…</p></div>
+              <div class="aw-turn" data-t="t2">
+                <p class="aw-head"><b>Image 2</b><span>Edited from image 1 · v1</span></p>
+                <div class="aw-img">
+                  <div class="aw-ph src"><Image src={lakeV1} widths={[480]} sizes="480px" alt="" loading="eager" /><i class="aw-spin big"></i></div>
+                  <Image class="aw-res wipe-in" src={lakeV2} widths={[480, 960]} sizes="(max-width: 760px) 86vw, 480px" alt="" loading="eager" />
+                  <p class="aw-pill"><span class="aw-bar"><i></i></span><span class="aw-phase">Starting</span></p>
+                </div>
+                <p class="aw-btns"><span class="aw-cancel">Cancel</span><span class="aw-done">Variations</span><span class="aw-done">Crop / Draw</span><span class="aw-done aw-save"><svg viewBox="0 0 24 24"><path d="M12 4v10m-4-4 4 4 4-4M6 17v2h12v-2"/></svg></span></p>
+                <p class="aw-meta">FLUX.2 Klein 4B · edit · 1024×1024 · seed 27937669<span class="aw-secs"> · 35.2 s</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="aw-composer">
+            <p class="aw-sugg"><span>Make it foggy</span><span>Add warm evening light</span><span>Make it black and white</span><span>Variations</span></p>
+            <div class="aw-box">
+              <p class="aw-field"><span class="aw-typed"></span><span class="aw-caret"></span><span class="aw-ph-text">Describe a change, or something new…</span></p>
+              <p class="aw-ctrls">
+                <svg class="aw-clip" viewBox="0 0 24 24"><path d="M20 11.5 12.4 19a5 5 0 0 1-7.1-7.1l7.8-7.8a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4l7.1-7.1"/></svg>
+                <span class="aw-menu">Square · 1024²<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>
+                <span class="aw-menu">Auto<svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></span>
+                <span class="aw-route">Model picked for you</span>
+                <span class="aw-send"><svg class="up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><svg class="stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="wrap"><span>A real chat in diffLX, sped up. The times in each image’s details are the real ones, on an M5 Mac with 24 GB.</span><button type="button" class="demo-replay" hidden>Replay</button></figcaption>
+  </figure>
+<script is:inline>
+  // The hero window plays one real chat, sped up, the way the app shows it (app/Sources/diffLX: ChatView,
+  // TurnView, ComposerView, AppModel's progress phases). The markup is the finished chat; with motion allowed
+  // the script rewinds it and plays it once when the window's message box comes into view. Replay runs it again.
+  (function () {
+    var aw = document.querySelector('.aw');
+    if (!aw || !document.documentElement.classList.contains('motion')) return;
+    var q = function (s) { return aw.querySelector(s); };
+    var scroll = q('.aw-scroll'), typed = q('.aw-typed'), ph = q('.aw-ph-text'), route = q('.aw-route');
+    var empty = q('.aw-empty'), replay = document.querySelector('.demo-replay');
+    var items = aw.querySelectorAll('[data-t]');
+    var el = function (k) { return q('[data-t="' + k + '"]'); };
+    var run = 0;
+    var wait = function (ms, me) { return new Promise(function (ok, no) { setTimeout(function () { me === run ? ok() : no('stale'); }, ms); }); };
+
+    // Moves new content in without a jump: measure, change, then glide from the old place (transform only).
+    var change = function (fn) {
+      var before = scroll.getBoundingClientRect().top;
+      fn();
+      var after = scroll.getBoundingClientRect().top;
+      scroll.classList.remove('glide');
+      scroll.style.transform = 'translateY(' + (before - after) + 'px)';
+      void scroll.offsetHeight;
+      scroll.classList.add('glide');
+      scroll.style.transform = '';
+    };
+    var show = function (k) { var e = el(k); e.classList.remove('off'); e.classList.add('in'); return e; };
+
+    var rewind = function () {
+      aw.className = 'aw playing s-empty nosugg';
+      items.forEach(function (e) { e.classList.add('off'); e.classList.remove('in', 'planning', 'active', 'landed'); });
+      empty.classList.remove('leaving');
+      typed.textContent = '';
+      ph.textContent = 'Describe an image…';
+      route.textContent = 'Model picked for you';
+      scroll.classList.remove('glide'); scroll.style.transform = '';
+      if (replay) replay.hidden = true;
+    };
+
+    var type = async function (text, me) {
+      aw.classList.add('typing');
+      route.textContent = 'Planned by the agent when you send';
+      for (var i = 1; i <= text.length; i++) {
+        typed.textContent = text.slice(0, i);
+        if (i === 1) aw.classList.add('can');
+        await wait(text[i - 1] === ' ' ? 70 : 40, me);
+      }
+    };
+    var send = function () {
+      aw.classList.remove('typing', 'can');
+      typed.textContent = '';
+      route.textContent = 'Model picked for you';
+    };
+
+    // The phases AppModel.apply(_:) shows in the progress pill, in order; FLUX.2 Klein 4B runs 4 steps.
+    var make = async function (turn, prompting, me) {
+      var pill = turn.querySelector('.aw-pill'), phase = turn.querySelector('.aw-phase'), bar = turn.querySelector('.aw-bar i');
+      var set = function (t, p) { phase.textContent = t; pill.classList.toggle('steps', p != null); if (p != null) bar.style.setProperty('--p', p); };
+      // Sped up: about 1.6 s for every phase together, so the wait reads without becoming dead time.
+      set('Starting'); await wait(150, me);
+      set(prompting); await wait(350, me);
+      set('Reading your prompt'); await wait(250, me);
+      for (var s = 1; s <= 4; s++) { set('Step ' + s + ' of 4', s / 4); await wait(170, me); }
+      set('Finishing'); await wait(170, me);
+    };
+
+    var play = async function () {
+      var me = ++run;
+      rewind();
+      try {
+        await wait(800, me);
+        // 1. The first message.
+        await type('a small wooden rowboat on a still mountain lake at dawn', me);
+        await wait(400, me);
+        send();
+        empty.classList.add('leaving');
+        await wait(300, me);
+        change(function () { aw.classList.remove('s-empty'); show('m1').classList.add('planning'); });
+        await wait(600, me);
+        // 2. The plan is made: the image turn, its progress, then the result.
+        var t1 = el('t1');
+        change(function () { el('m1').classList.remove('planning'); show('t1').classList.add('active'); aw.classList.add('gen'); ph.textContent = 'Write your next message; send it when the image is done…'; });
+        await make(t1, 'Writing a detailed prompt', me);
+        t1.classList.remove('active'); t1.classList.add('landed');
+        aw.classList.remove('gen', 'nosugg');
+        ph.textContent = 'Describe a change, or something new…';
+        await wait(1900, me);
+        // 3. The follow-up, an edit of image 1.
+        aw.classList.add('nosugg');
+        await type('make the boat red', me);
+        await wait(400, me);
+        send();
+        change(function () { show('m2').classList.add('planning'); });
+        await wait(700, me);
+        var t2 = el('t2');
+        change(function () { el('m2').classList.remove('planning'); show('t2').classList.add('active'); aw.classList.add('gen'); ph.textContent = 'Write your next message; send it when the image is done…'; });
+        await make(t2, 'Planning the edit', me);
+        t2.classList.remove('active'); t2.classList.add('landed');
+        aw.classList.remove('gen', 'nosugg');
+        ph.textContent = 'Describe a change, or something new…';
+        await wait(1300, me);
+        if (replay) replay.hidden = false;
+      } catch (e) { /* a newer run took over */ }
+    };
+
+    if (replay) replay.addEventListener('click', function () { play(); });
+    // Rewound before it is seen, so the finished chat never flashes first.
+    rewind();
+    var start = function () {
+      var imgs = [].slice.call(aw.querySelectorAll('img')).map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; });
+      Promise.race([Promise.all(imgs), new Promise(function (r) { setTimeout(r, 2500); })]).then(play);
+    };
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    // Starts once the message box (where the typing happens) is in view. If the window is taller than the
+    // screen, more than half of it showing is enough. Scrolling away later doesn't stop it.
+    var started = false, go = function () { if (started) return; started = true; io.disconnect(); start(); };
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.target.classList.contains('aw-box') ? e.intersectionRatio >= .9 : e.intersectionRatio >= .55 && aw.offsetHeight > innerHeight * .9) go();
+      });
+    }, { threshold: [.55, .9, 1] });
+    io.observe(q('.aw-box'));
+    io.observe(aw);
+  })();
+</script>
 </header>
 
 <main>
-<section class="alt" id="examples">
+<section id="examples">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">What you can make</span>
-      <h2>Remove a person or add a title in one sentence.</h2>
-      <p class="lede">No masks to paint, no prompt tricks to learn. Each example is one chat with the model on Auto, so the agent chose the model. Times are from an M5 Mac with 24 GB of memory.</p>
+      <h2>Remove a person or add a title in one sentence</h2>
+      <p class="lede">No masks to paint and no prompt tricks to learn. Each example is one chat on Auto, so the agent chose the model. Times are from an M5 Mac with 24 GB of memory.</p>
     </div>
-    <div class="examples">
-      {examples.map((e, i) => (
-        <figure class="ex">
-          <button type="button" class="zoom" data-zoom={zooms[i]} data-alt={e.alt} aria-label={`Enlarge: ${e.alt}`}>
-          {e.pair ? (
-            <div class="pair">
-              <div><Image src={full(`${e.img}-before`)} widths={[200, 400, 600]} sizes="(max-width: 700px) 50vw, 180px" alt="" /><span>Before</span></div>
-              <div><Image src={full(`${e.img}-after`)} widths={[200, 400, 600]} sizes="(max-width: 700px) 50vw, 180px" alt="" /><span>After</span></div>
-            </div>
-          ) : (
-            <Image src={shot(e.img)} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, 360px" alt={e.alt} />
-          )}
-          <span class="zoom-hint" aria-hidden="true">Enlarge</span>
-          </button>
-          <figcaption><q>{e.q}</q><div class="meta"><span>{e.model}</span>{e.time && <b>{e.time}</b>}{e.extra && <span>{e.extra}</span>}</div></figcaption>
+    <figure class="ba">
+      <div class="cmp big" data-compare data-play="view" style="--x: 50%">
+        <Image class="before" src={full('use-remove-person-before')} widths={[720, 1024]} sizes="(max-width: 1120px) 100vw, 1080px" alt="Before: a beach at sunset with one person walking at the waterline." />
+        <Image class="after" src={full('use-remove-person-after')} widths={[720, 1024]} sizes="(max-width: 1120px) 100vw, 1080px" alt="After: the same beach and light with no person." />
+        <span class="seam" aria-hidden="true"></span>
+        <input class="cmp-range" type="range" min="0" max="100" value="50" aria-label="Compare before and after: remove the person" />
+        <span class="tag at-left" aria-hidden="true">Before</span><span class="tag at-right" aria-hidden="true">After</span>
+        <p class="bubble at-seam">remove the person</p>
+      </div>
+      <figcaption class="meta">FLUX.2 Klein 4B · 40 s · drag to compare</figcaption>
+    </figure>
+    <div class="ba-row">
+      {smallPairs.map((p) => (
+        <figure class="ba">
+          <div class="cmp" data-compare data-play="view" style="--x: 50%">
+            <Image class="before" src={full(`${p.img}-before`)} widths={[560, 1024]} sizes="(max-width: 760px) 100vw, 530px" alt={`Before: ${p.before}`} />
+            <Image class="after" src={full(`${p.img}-after`)} widths={[560, 1024]} sizes="(max-width: 760px) 100vw, 530px" alt={`After: ${p.after}`} />
+            <span class="seam" aria-hidden="true"></span>
+            <input class="cmp-range" type="range" min="0" max="100" value="50" aria-label={`Compare before and after: ${p.q}`} />
+            <span class="tag at-left" aria-hidden="true">Before</span><span class="tag at-right" aria-hidden="true">After</span>
+            <p class="bubble at-seam">{p.q}</p>
+          </div>
+          <figcaption class="meta">{p.meta}</figcaption>
         </figure>
       ))}
     </div>
+    <div class="made">
+      <figure>
+        <Image src={poster} widths={[400, 800]} sizes="(max-width: 760px) 100vw, 330px" alt="An art deco jazz poster: a saxophone player in blue light, MIDNIGHT ECHO in gold letters at the bottom." />
+        <figcaption><p class="bubble">a poster for a jazz night with the title “MIDNIGHT ECHO” in large gold letters, a saxophone player in blue light, art deco style</p><p class="meta">Qwen Image 2.1 · about 4 min · portrait</p></figcaption>
+      </figure>
+      <figure>
+        <Image src={banner} widths={[700, 1216]} sizes="(max-width: 760px) 100vw, 720px" alt="A wide bakery banner: loaves on a wooden counter in morning light, FRESH BREAD DAILY across the top." />
+        <figcaption><p class="bubble">a website banner for a bakery with the words “FRESH BREAD DAILY”, warm loaves on a wooden counter, soft morning light</p><p class="meta">Qwen Image 2.1 · about 4 min · landscape</p></figcaption>
+      </figure>
+    </div>
+    <p class="versions"><span class="vchips" aria-hidden="true"><span class="vchip">v1</span><span class="vchip">v2</span><span class="vchip on">v3</span></span>Say “make a variation” and you get a new version. Every result keeps v1, v2, v3, so nothing is overwritten.</p>
   </div>
 </section>
 
 <section id="agent">
   <div class="wrap agent">
-    <div>
+    <div class="agent-copy">
       <div class="head">
-        <span class="eyebrow">The agent</span>
-        <h2>No prompts to write. Just say what you want.</h2>
-        <p class="lede">An agent on your Mac reads your chat and its images and plans each message in about 3–10 seconds: which image, what prompt, which model. Then it steps aside, so the image model gets the memory. You can also connect an AI service you already use.</p>
+        <h2>No prompts to write, just say what you want</h2>
+        <p class="lede">An agent on your Mac reads the chat and its images and plans each message in about 3–10 seconds: which image, what prompt, which model. Then it steps aside, so the image model gets the memory.</p>
       </div>
       <ol class="steps">
-        <li><span class="n">1</span><div><h3>Knows when to make an image</h3><p>A new image, an edit, or no image at all. Say "hello" or "thanks" and it just replies.</p></div></li>
-        <li><span class="n">2</span><div><h3>Knows which image you mean</h3><p>Say "make the boat red" and it edits the boat from image 1, even if you have made other images since.</p></div></li>
-        <li><span class="n">3</span><div><h3>Writes the prompt, so you don't</h3><p>A full description for a new image, or a clear edit instruction. No prompt syntax to learn.</p></div></li>
-        <li><span class="n">4</span><div><h3>Picks the model, unless you did</h3><p>Quick edits go to FLUX.2 Klein 4B. If you added Qwen Image 2.1, exact words in the image go to it. Your choice wins: it never overrides a model you chose.</p></div></li>
+        <li><span class="n">1</span><div><h3>Knows when to make an image</h3><p>A new image, an edit, or no image at all. Say “hello” or “thanks” and it just replies.</p></div></li>
+        <li><span class="n">2</span><div><h3>Knows which image you mean</h3><p>Say “make the boat red” and it edits the boat from image 1, even if you have made other images since.</p></div></li>
+        <li><span class="n">3</span><div><h3>Writes the prompt, so you don’t</h3><p>A full description for a new image, or a clear edit instruction. No prompt syntax to learn.</p></div></li>
+        <li><span class="n">4</span><div><h3>Picks the model, unless you did</h3><p>Quick edits go to FLUX.2 Klein 4B. If you added Qwen Image 2.1, exact words in the image go to it. It never overrides a model you chose.</p></div></li>
       </ol>
+      <p class="note">You can also connect an AI service you already use. It is a beta, so it can still pick the wrong image or model: see the <a href="/docs/known-issues/">known issues</a>.</p>
     </div>
-    <div class="stack">
-      <Image src={shot('agent-asks')} widths={[600, 1000]} sizes="(max-width: 860px) 100vw, 560px" alt="The message 'make them match' gets a clarifying question, with Create new and Edit current buttons." />
-      <p class="cap">When it isn't sure, it asks one short question instead of guessing.</p>
-      <Image src={shot('answer-with-reference')} widths={[600, 1000]} sizes="(max-width: 860px) 100vw, 560px" alt="The teapot is edited to look like the weathered wood of the boat, using the boat as a reference." />
-      <p class="cap">"give the teapot the same weathered wood as the boat" · uses 1 reference image</p>
+    <div class="chat" aria-label="Two messages in a diffLX chat">
+      <p class="bubble me" data-step="1">give the teapot the same weathered wood as the boat</p>
+      <div class="refs" data-step="2">
+        <figure class="ref"><Image src={lakeV1} widths={[200, 400]} sizes="120px" alt="Image 1: the grey wooden rowboat on the lake." /><figcaption>Image 1</figcaption></figure>
+        <figure class="ref"><Image src={teapotPlain} widths={[200, 400]} sizes="120px" alt="Image 2: a plain beige teapot on a wooden table by a window." /><figcaption>Image 2</figcaption></figure>
+      </div>
+      <p class="plan" data-step="3"><svg class="who" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30A24 24 0 0 1 56 30Z" fill="var(--logo)"/><rect x="8" y="34" width="48" height="6" rx="3"/><rect x="13" y="43" width="17" height="6" rx="3"/><rect x="34" y="43" width="17" height="6" rx="3"/><rect x="22" y="52" width="20" height="6" rx="3"/></svg><span>Edit image 2, with image 1 as the reference · FLUX.2 Klein 4B</span></p>
+      <figure class="result" data-step="4">
+        <div class="res-img">
+          <Image src={teapotWood} widths={[480, 960]} sizes="(max-width: 860px) 90vw, 360px" alt="Image 3: the same teapot, now carved from weathered grey-brown wood like the boat." />
+          <div class="making" aria-hidden="true"><span>Making image 3</span><i></i></div>
+        </div>
+        <figcaption>Image 3 · edited from image 2 · 1 reference · FLUX.2 Klein 4B, 60 s</figcaption>
+      </figure>
+      <p class="bubble me" data-step="5">make them match</p>
+      <div class="reply" data-step="6">
+        <svg class="who" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30A24 24 0 0 1 56 30Z" fill="var(--logo)"/><rect x="8" y="34" width="48" height="6" rx="3"/><rect x="13" y="43" width="17" height="6" rx="3"/><rect x="34" y="43" width="17" height="6" rx="3"/><rect x="22" y="52" width="20" height="6" rx="3"/></svg>
+        <div>
+          <p class="bubble them">You said “make them match”. Could you clarify which two images you want to match, or if you mean to adjust the current image to match a previous one?</p>
+          <p class="choices"><span>Create new</span><span>Edit current</span></p>
+        </div>
+      </div>
+      <div class="chat-foot" data-step="7">
+        <p class="chat-note">When it isn’t sure, it asks one short question instead of guessing</p>
+        <button class="replay" type="button" hidden>Replay</button>
+      </div>
     </div>
   </div>
-  <div class="wrap"><AgentFlow /></div>
+  <div class="wrap">
+    <details class="every-step">
+      <summary>Every step of one message <span>5 steps, from your message to the image</span></summary>
+      <AgentFlow />
+    </details>
+  </div>
 </section>
 
-<section class="alt" id="memory">
+<section id="memory">
   <div class="wrap mem">
     <div>
       <div class="head flush">
-        <span class="eyebrow">Memory check</span>
-        <h2>It won't start a job that would freeze your Mac.</h2>
-        <p class="lede">Before each image job, diffLX checks how much memory is free. If memory is tight, it loads the model piece by piece. If it still won't fit, diffLX tells you and doesn't start, so you can keep working. Tested on a simulated 16 GB Mac, not a real one; see the <a href="/docs/known-issues/">known issues</a>.</p>
+        <h2>It won’t start a job that would freeze your Mac</h2>
+        <p class="lede">Before each image job, diffLX checks how much memory is free. If memory is tight, it loads the model piece by piece. If it still won’t fit, diffLX tells you and doesn’t start. Tested on a simulated 16 GB Mac, not a real one; see the <a href="/docs/known-issues/">known issues</a>.</p>
       </div>
-      <div class="facts">
-        <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Private and offline by default.</b> After the models download, every step runs on your Mac. No account, no cloud.</span></div>
-        <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg><span><b>You decide.</b> It shows what a model needs and what is free, then lets you choose whether to try anyway.</span></div>
-        <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span><b>No credits, no per-image fees.</b> Free and open source, with no subscription. Your Mac does the work.</span></div>
-      </div>
-      <a class="more" href="/docs/memory/">How diffLX controls memory →</a>
+      <dl class="facts">
+        <div><dt>Private and offline by default</dt><dd>After the models download, every step runs on your Mac. No account, no cloud.</dd></div>
+        <div><dt>You decide</dt><dd>It shows what a model needs and what is free, then lets you choose whether to try anyway.</dd></div>
+        <div><dt>No credits, no per-image fees</dt><dd>Free and open source, with no subscription. Your Mac does the work.</dd></div>
+      </dl>
+      <a class="more" href="/docs/memory/">How diffLX controls memory</a>
     </div>
     <div class="gauge" role="img" aria-label="Memory check: Qwen Image 2.1 needs 9.5 GB, but 6.2 GB is free without slowing the Mac, so the job does not start.">
-      <div class="gauge-row"><span>Memory check · Qwen Image 2.1</span><span>M5 Mac, 24 GB</span></div>
+      <div class="gauge-row"><span>Qwen Image 2.1</span><span>M5 Mac, 24 GB</span></div>
+      <div class="figures">
+        <div><span class="lbl">Model needs</span><span class="fig">9.5 GB</span></div>
+        <div><span class="lbl">Free without slowing</span><span class="fig">6.2 GB</span></div>
+        <div><span class="lbl">Short by</span><span class="fig short">3.3 GB</span></div>
+      </div>
       <div class="bar"><div class="used"></div><div class="free"></div><div class="need"></div></div>
-      <div class="legend"><span class="k-used">In use</span><span class="k-free">Free without slowing: 6.2 GB</span><span class="k-need">Model needs: 9.5 GB</span><span class="k-short">Short by 3.3 GB</span></div>
-      <p class="verdict">diffLX doesn't start the job. Choose <b>Retry</b>, or <b>Try anyway</b>, which uses the mode with the least memory and stops if the Mac slows down.</p>
-      <Image src={shot('memory-check')} widths={[600, 1000]} sizes="(max-width: 860px) 100vw, 520px" alt="The app explains that the model needs about 9.5 GB but only 6.2 GB can be used without slowing down the Mac, with Retry and Try anyway." />
+      <div class="legend"><span class="k-used">In use</span><span class="k-free">Free</span><span class="k-need">Model needs</span></div>
+      <div class="warn">
+        <p>Qwen Image 2.1 needs about 9.5 GB but only 6.2 GB can be used without slowing down your Mac. Close some apps, or choose a lighter model.</p>
+        <p class="choices"><span>Retry</span><span>Try anyway</span></p>
+      </div>
+      <p class="verdict">Try anyway uses the mode with the least memory and stops if the Mac slows down.</p>
     </div>
   </div>
 </section>
 
 <section id="crop">
   <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Crop / Draw</span>
-      <h2>When words aren't enough, circle it.</h2>
-      <p class="lede">Crop to the area you care about, paint a mark around what should change, then attach it and say what to do. It can remove your marks in the same step. Your original image is never changed.</p>
+    <div class="head split">
+      <h2>When words aren’t enough, circle it</h2>
+      <p class="lede">Crop to the part you care about, circle what should change, then say what to do. It can remove your marks in the same step, and your original image is never changed.</p>
     </div>
-    <div class="edit">
-      <figure><Image src={shot('edit-1-crop')} widths={[300, 600]} sizes="(max-width: 480px) 100vw, 260px" alt="The crop frame around a white teapot." /><figcaption><b>1 · Crop</b>Keep only the area you care about.</figcaption></figure>
-      <figure><Image src={shot('edit-2-paint')} widths={[300, 600]} sizes="(max-width: 480px) 100vw, 260px" alt="A red circle painted around the teapot, with one stray line." /><figcaption><b>2 · Paint</b>Mark the area to change.</figcaption></figure>
-      <figure><Image src={shot('edit-3-erase')} widths={[300, 600]} sizes="(max-width: 480px) 100vw, 260px" alt="The stray line erased; the circle remains." /><figcaption><b>3 · Erase</b>Remove a wrong mark. Only paint is erased.</figcaption></figure>
-      <figure><Image src={shot('edit-after')} widths={[300, 600]} sizes="(max-width: 480px) 100vw, 260px" alt="The teapot now has a blue and white floral pattern and no red marks." /><figcaption><b>4 · Ask</b>"paint a blue and white floral pattern where I circled, and remove the red marks"</figcaption></figure>
+    <div class="crop-demo" data-stage="4">
+      <figure class="stage-frame">
+        <Image class="base" src={teapotWhite} widths={[640, 1024]} sizes="(max-width: 900px) 100vw, 600px" alt="A plain white teapot on a wooden table." />
+        <Image class="after" src={teapotFloral} widths={[640, 1024]} sizes="(max-width: 900px) 100vw, 600px" alt="The result: the same teapot with a blue and white floral pattern where the circle was, and no red marks." />
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="dim" fill-rule="evenodd" d="M0 0H100V100H0Z M10 12V92H90V12Z"/>
+          <rect class="crop" x="10" y="12" width="80" height="80"/>
+          <ellipse class="mark circle" cx="50" cy="60" rx="21" ry="19" pathLength="1"/>
+          <polyline class="mark stray" points="66,74 72,80 78,85 84,88" pathLength="1"/>
+        </svg>
+        <p class="bubble at-seam ask">paint a blue and white floral pattern on the teapot where I circled in red, and remove the red marks</p>
+        <figcaption class="stage-cap" aria-live="polite">
+          <span data-cap="1">Crop · keep only the area you care about</span>
+          <span data-cap="2">Paint · mark the area to change</span>
+          <span data-cap="3">Erase · the stray line goes, only paint is erased</span>
+          <span data-cap="4">Result · FLUX.2 Klein 4B, 35 s</span>
+        </figcaption>
+      </figure>
+      <ol class="stages">
+        <li><button type="button" data-go="1" aria-pressed="false"><span class="n">1</span><span class="st"><b>Crop</b><span>Keep only the area you care about.</span></span></button></li>
+        <li><button type="button" data-go="2" aria-pressed="false"><span class="n">2</span><span class="st"><b>Paint</b><span>Mark the area to change.</span></span></button></li>
+        <li><button type="button" data-go="3" aria-pressed="false"><span class="n">3</span><span class="st"><b>Erase</b><span>Remove a wrong mark. Only paint is erased.</span></span></button></li>
+        <li><button type="button" data-go="4" aria-pressed="true"><span class="n">4</span><span class="st"><b>Ask</b><span>Attach it and say what to do. The original is never changed.</span></span></button></li>
+      </ol>
     </div>
   </div>
 </section>
 
-<section class="alt" id="layout">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Layout</span>
-      <h2>Drag text and objects into place. The rest stays put.</h2>
-      <p class="lede">Move one part without starting over. With Ideogram 4, MOSS Image or FIBO 2, the agent plans a box for each title, line of text and main object. Drag a box in Crop / Draw → Layout, click Redraw with layout, and the part you moved goes to its new place. Or draw the boxes yourself before the first image.</p>
+<section id="layout">
+  <div class="wrap layout">
+    <div>
+      <div class="head">
+        <h2>Drag text and objects into place while the rest stays put</h2>
+        <p class="lede">With Ideogram 4, MOSS Image or FIBO 2, the agent plans a box for each title, line of text and main object. Drag one and redraw, and only the part you moved goes to its new place.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="n">1</span><div><h3>The agent’s layout</h3><p>The title at the top, the date under it.</p></div></li>
+        <li><span class="n">2</span><div><h3>Move a box</h3><p>In Crop / Draw → Layout, drag the date’s box to the bottom right.</p></div></li>
+        <li><span class="n">3</span><div><h3>Redraw with layout</h3><p>The date moved; the title stayed.</p></div></li>
+      </ol>
+      <p class="note">Ideogram 4 and MOSS Image place things in exact boxes; FIBO 2 places them by words like “top center”, from the boxes you draw. Expect about 5–6 minutes per image on a 24 GB Mac. Ideogram 4 and FIBO 2 have non-commercial licenses.</p>
     </div>
-    <div class="edit layout">
-      <figure><Image src={shot('layout-before')} widths={[300, 600]} sizes="(max-width: 480px) 100vw, 340px" alt="An Ideogram 4 jazz poster: JAZZ NIGHT at the top, FRIDAY 9 PM below it." /><figcaption><b>1 · The agent's layout</b>The title at the top, the date under it.</figcaption></figure>
-      <figure><Image src={shot('layout-editor')} widths={[340, 680]} sizes="(max-width: 480px) 100vw, 340px" alt="The Crop / Draw editor on Layout over v1: the agent's white box around JAZZ NIGHT, and the FRIDAY 9 PM box, now blue, dragged to the bottom right corner. Below: Redraw with layout." /><figcaption><b>2 · Move a box</b>Crop / Draw → Layout. Drag the date's box to the bottom right.</figcaption></figure>
-      <figure><Image src={shot('layout-after')} widths={[300, 600]} sizes="(max-width: 480px) 100vw, 340px" alt="The redraw: JAZZ NIGHT still at the top, FRIDAY 9 PM in the bottom right corner." /><figcaption><b>3 · Redraw with layout</b>The date moved; the title stayed.</figcaption></figure>
-    </div>
-    <div class="layout-first">
-      <figure><Image src={shot('layout-blank')} widths={[300, 600]} sizes="(max-width: 700px) 100vw, 300px" alt="A blank canvas with three boxes: JAZZ NIGHT · top, saxophone player · center, and FRIDAY 9 PM · bottom right, with Use layout." /></figure>
-      <div>
-        <h3>Or plan the layout before the first image</h3>
+    <div class="layout-visual">
+      <div class="poster-demo" data-state="start">
+        <div class="poster-frame">
+          <Image class="pb" src={shot('layout-before')} widths={[480, 640]} sizes="(max-width: 900px) 100vw, 560px" alt="An Ideogram 4 jazz poster: JAZZ NIGHT at the top, FRIDAY 9 PM right below it." />
+          <Image class="pa" src={shot('layout-after')} widths={[480, 640]} sizes="(max-width: 900px) 100vw, 560px" alt="The redraw: JAZZ NIGHT still at the top, FRIDAY 9 PM now in the bottom right corner." />
+          <svg class="boxes" viewBox="0 0 100 100" aria-hidden="false">
+            <path class="route" d="M50 47 C 52 66, 66 78, 76 86" pathLength="1" aria-hidden="true"/>
+            <rect class="target" x="56" y="86" width="41" height="10" rx="1" aria-hidden="true"/>
+            <g class="box title" aria-hidden="true"><rect x="9" y="9" width="82" height="21" rx="1"/><text x="9.6" y="7.6">JAZZ NIGHT · top</text></g>
+            <g class="box date" aria-hidden="true"><rect x="14" y="35" width="72" height="12" rx="1"/><text x="14.6" y="33.6">FRIDAY 9 PM</text></g>
+          </svg>
+          <button class="date-handle" type="button" aria-label="The date’s box, FRIDAY 9 PM. Drag it, or use the arrow keys, to the bottom right corner"></button>
+        </div>
+        <div class="poster-controls">
+          <p class="hint" aria-live="polite"><span data-hint="start">Drag the date’s box to the bottom right corner</span><span data-hint="moved">Now redraw the poster with the new layout</span><span data-hint="redrawn">The date moved; the title stayed</span></p>
+          <button class="btn small primary redraw" type="button">Redraw with layout</button>
+          <button class="btn small reset" type="button">Start again</button>
+        </div>
+      </div>
+      <div class="plan-first">
+        <h3>Or plan it before the first image</h3>
         <p>Click Layout in the message box, draw a box for each thing and name it, then click Use layout. The boxes go with your next message.</p>
-        <Image src={shot('layout-composer')} widths={[600, 1100]} sizes="(max-width: 700px) 100vw, 640px" alt="The message box with the chip Layout · 3 boxes above the message about a jazz night poster." />
+        <div class="composer">
+          <span class="lchip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2" stroke-dasharray="3 2"/></svg>Layout · 3 boxes</span>
+          <p>a poster for a jazz night with the words “JAZZ NIGHT” and “FRIDAY 9 PM”</p>
+        </div>
       </div>
     </div>
-    <p class="sub foot">Ideogram 4 and MOSS Image place things in exact boxes; FIBO 2 places them by words like "top center", from the boxes you draw. Expect about 5–6 minutes per image on a 24 GB Mac. Ideogram 4 and FIBO 2 have non-commercial licenses.</p>
   </div>
 </section>
 
 <section id="api">
   <div class="wrap api">
     <div class="head flush">
-      <span class="eyebrow">Local API</span>
-      <h2>Your own image API, on your Mac.</h2>
-      <p class="lede">The engine serves an OpenAI-compatible images API. Point any app or coding agent that speaks <span class="mono">/v1/images</span> at it: the images are made on your Mac, with no per-image fees. To run the engine on its own, use a clone of the repo.</p>
-      <a class="more" href="/docs/api/">Engine API reference →</a>
+      <h2>Your own image API, on your Mac</h2>
+      <p class="lede">The engine serves an OpenAI-compatible images API. Point any app or coding agent that speaks <code>/v1/images</code> at it: the images are made on your Mac, with no per-image fees. To run the engine on its own, use a clone of the repo.</p>
+      <a class="more" href="/docs/api/">Engine API reference</a>
     </div>
     <pre set:html={apiExample}></pre>
   </div>
 </section>
 
-<section class="alt" id="models">
+<section id="models">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">Models</span>
-      <h2>Auto picks a model for each job. Or you pick.</h2>
+      <h2>Auto picks a model for each job, or you pick one</h2>
       <p class="lede">Start with the recommended models. Add more in the app, or paste a Hugging Face link: before it downloads, diffLX checks that your Mac can run the model and shows its size and license.</p>
     </div>
     <div class="tables">
@@ -260,11 +537,11 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
         <h3>Image models</h3>
         <p class="sub">Run through mflux on MLX</p>
         <table>
-          <thead><tr><th>Model</th><th>Good at</th><th>Download</th></tr></thead>
+          <thead><tr><th>Model</th><th>Good at</th><th class="r">Download</th></tr></thead>
           <tbody>
-            <tr><td>FLUX.2 Klein 4B</td><td class="note">The default. New images and edits, about 20–40 s per image.</td><td>4.6 GB</td></tr>
-            <tr><td>Z-Image Turbo</td><td class="note">New images with more photographic detail.</td><td>5.9 GB</td></tr>
-            <tr><td>Qwen Image 2.1</td><td class="note">Experimental. Best for exact words; about 4 min per image; needs about 9.5 GB free, so it is often refused on 16–24 GB Macs. Non-commercial license.</td><td>10.6 GB</td></tr>
+            <tr><td>FLUX.2 Klein 4B</td><td class="note-cell">The default. New images and edits, about 20–40 s per image.</td><td class="r">4.6 GB</td></tr>
+            <tr><td>Z-Image Turbo</td><td class="note-cell">New images with more photographic detail.</td><td class="r">5.9 GB</td></tr>
+            <tr><td>Qwen Image 2.1</td><td class="note-cell">Experimental. Best for exact words; about 4 min per image; needs about 9.5 GB free, so it is often refused on 16–24 GB Macs. Non-commercial license.</td><td class="r">10.6 GB</td></tr>
           </tbody>
         </table>
         <p class="sub foot">Also addable: FLUX.2 Klein 9B, FLUX.3 Klein, Z-Image base, ERNIE Image Turbo, MOSS Image, FIBO 2 and Ideogram 4 (for layouts), Boogu Image Turbo, Iris 3B Turbo and Krea 2 Turbo. Some of these take minutes per image.</p>
@@ -273,12 +550,12 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
         <h3>Agent models</h3>
         <p class="sub">Measured on an M5 Mac with 24 GB of memory, 2026-11-01. Default: Qwen3-VL 8B with 24 GB or more, Ministral 3 3B below that.</p>
         <table>
-          <thead><tr><th>Model</th><th>Download</th><th>Peak memory</th><th>Per message</th></tr></thead>
+          <thead><tr><th>Model</th><th class="r">Download</th><th class="r">Peak memory</th><th class="r">Per message</th></tr></thead>
           <tbody>
-            <tr><td>Qwen3-VL 8B</td><td>5.8 GB</td><td>6.2 GB</td><td>about 7 s</td></tr>
-            <tr><td>Qwen3.5 9B</td><td>6.0 GB</td><td>6.8 GB</td><td>about 7.5 s</td></tr>
-            <tr><td>Ministral 3 3B</td><td>2.8 GB</td><td>4.2 GB</td><td>about 5.5 s</td></tr>
-            <tr><td>Qwen3-VL 4B</td><td>3.1 GB</td><td>3.7 GB</td><td>about 3.5 s</td></tr>
+            <tr><td>Qwen3-VL 8B</td><td class="r">5.8 GB</td><td class="r">6.2 GB</td><td class="r">~7 s</td></tr>
+            <tr><td>Qwen3.5 9B</td><td class="r">6.0 GB</td><td class="r">6.8 GB</td><td class="r">~7.5 s</td></tr>
+            <tr><td>Ministral 3 3B</td><td class="r">2.8 GB</td><td class="r">4.2 GB</td><td class="r">~5.5 s</td></tr>
+            <tr><td>Qwen3-VL 4B</td><td class="r">3.1 GB</td><td class="r">3.7 GB</td><td class="r">~3.5 s</td></tr>
           </tbody>
         </table>
       </div>
@@ -289,14 +566,13 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
 <section id="start">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">Get started</span>
-      <h2>Free to download. Your first image in three steps.</h2>
+      <h2>Your first image in three steps</h2>
     </div>
-    <div class="start">
-      <div><span class="n">Step 1</span><h3>Download and install</h3><p>Open the downloaded <span class="mono">.dmg</span> and drag diffLX onto the Applications folder.</p></div>
-      <div><span class="n">Step 2</span><h3>Open it the first time</h3><p>The beta is not notarized yet, so macOS blocks it once. Open the app, click Done, then go to System Settings → Privacy &amp; Security and click Open Anyway.</p></div>
-      <div><span class="n">Step 3</span><h3>Pick your models</h3><p>On first start, diffLX recommends an image model and an agent for your Mac and shows the download size (about 7–11 GB). After that download, it works offline, with no account to create.</p></div>
-    </div>
+    <ol class="start">
+      <li><span class="n">1</span><h3>Download and install</h3><p>Open the downloaded <code>.dmg</code> and drag diffLX onto the Applications folder.</p></li>
+      <li><span class="n">2</span><h3>Open it the first time</h3><p>The beta is not notarized yet, so macOS blocks it once. Open the app, click Done, then go to System Settings → Privacy &amp; Security and click Open Anyway.</p></li>
+      <li><span class="n">3</span><h3>Pick your models</h3><p>On first start, diffLX recommends an image model and an agent for your Mac and shows the download size (about 7–11 GB). After that download, it works offline, with no account to create.</p></li>
+    </ol>
     <div class="btns end">
       <a class="btn primary" href="/download/">Download diffLX free</a>
       <a class="btn" href="/docs/known-issues/">Read the known issues</a>
@@ -320,62 +596,233 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
 </footer>
 
 <script is:inline>
+  // Interactive showcases. Everything works without motion; with html.motion each one plays once when it
+  // first comes into view, and stops the moment the reader touches it.
   (function () {
-    var root = document.documentElement;
-    if (!root.classList.contains('motion')) return;
-    var shot = document.querySelector('.hero .shot'), img = shot && shot.querySelector('img');
-    if (shot) {
-      var ready = function () { shot.classList.add('ready'); };
-      var wait = img && img.decode ? img.decode() : Promise.resolve();
-      Promise.race([wait, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { setTimeout(ready, 250); }, ready);
-    }
-    document.addEventListener('transitionend', function (e) {
-      var el = e.target;
-      if (el.classList && el.classList.contains('in') && e.propertyName === 'opacity') el.classList.add('done');
+    var motion = document.documentElement.classList.contains('motion');
+    var ease = function (k) { return 1 - Math.pow(1 - k, 4); };
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var onView = function (el, fn, threshold) {
+      if (!('IntersectionObserver' in window)) { fn(); return; }
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); fn(); } });
+      }, { threshold: threshold || 0.45 });
+      io.observe(el);
+    };
+
+    // 1. Compare frames (the hero and the examples): drag anywhere on the picture, or use the arrow keys.
+    document.querySelectorAll('[data-compare]').forEach(function (el) {
+      var range = el.querySelector('.cmp-range'), touched = false, drag = null;
+      var set = function (v) {
+        v = Math.max(0, Math.min(100, v));
+        el.style.setProperty('--x', v + '%');
+        range.value = v;
+        range.setAttribute('aria-valuetext', Math.round(100 - v) + '% after');
+      };
+      var touch = function () { touched = true; el.classList.add('touched'); };
+      var at = function (e) { var b = el.getBoundingClientRect(); return (e.clientX - b.left) / b.width * 100; };
+      range.addEventListener('input', function () { touch(); set(+range.value); });
+      el.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: e.pointerType !== 'touch' };
+        if (drag.on) { touch(); el.setPointerCapture(e.pointerId); set(at(e)); }
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        if (!drag.on) {
+          // On touch, wait for a sideways move, so a vertical swipe still scrolls the page.
+          if (Math.abs(e.clientX - drag.x) < 6 || Math.abs(e.clientX - drag.x) < Math.abs(e.clientY - drag.y)) return;
+          drag.on = true; touch(); el.setPointerCapture(e.pointerId);
+        }
+        set(at(e));
+      });
+      var end = function () { drag = null; };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+      if (!motion) return;
+      var sweep = function () {
+        if (touched) return;
+        var t0 = performance.now(), d = 1400;
+        (function step(t) {
+          if (touched) return;
+          var k = Math.min(1, (t - t0) / d);
+          set(100 - 50 * ease(k));
+          if (k < 1) requestAnimationFrame(step);
+        })(t0);
+      };
+      set(100);
+      if (el.dataset.play === 'load') {
+        var img = el.querySelector('.v2');
+        var ready = img && img.decode ? img.decode() : Promise.resolve();
+        Promise.race([ready, wait(1500)]).then(function () { setTimeout(sweep, 900); }, sweep);
+      } else {
+        onView(el, function () { setTimeout(sweep, 250); }, 0.6);
+      }
     });
-    var groups = ['main .head', '.examples > .ex', '.steps > li', '.stack', '.facts > div', '.gauge', '.edit > figure', '#api pre', '.tables > .tbl', '.start > div', '.btns.end', '.flow .stage', '.flow figcaption'];
+
+    // 2. The agent chat plays like the app: the message, the agent looking at both images, its plan,
+    //    the image being made, then a second message it asks about.
+    var chat = document.querySelector('.chat');
+    if (chat && motion) {
+      var steps = chat.querySelectorAll('[data-step]'), refs = chat.querySelectorAll('.ref');
+      var result = chat.querySelector('.result'), replay = chat.querySelector('.replay');
+      var run = 0;
+      var show = function (n) { chat.querySelector('[data-step="' + n + '"]').classList.add('shown'); };
+      var reset = function () {
+        steps.forEach(function (s) { s.classList.remove('shown'); });
+        refs.forEach(function (r) { r.classList.remove('look'); });
+        result.classList.remove('done'); chat.classList.remove('making-now');
+      };
+      var play = async function () {
+        var me = ++run;
+        var go = async function (ms) { await wait(ms); if (me !== run) throw 0; };
+        try {
+          reset(); replay.hidden = true;
+          await go(200); show(1);
+          await go(700); show(2);
+          await go(500); refs[0].classList.add('look');
+          await go(600); refs[0].classList.remove('look'); refs[1].classList.add('look');
+          await go(600); refs[1].classList.remove('look'); show(3);
+          await go(700); show(4); chat.classList.add('making-now');
+          await go(1700); result.classList.add('done'); chat.classList.remove('making-now');
+          await go(1100); show(5);
+          await go(900); show(6);
+          await go(600); show(7); replay.hidden = false;
+        } catch (e) {}
+      };
+      chat.classList.add('armed');
+      replay.addEventListener('click', function () { play(); });
+      onView(chat, play, 0.35);
+    }
+
+    // 3. Memory check: once the need box has grown past what is free, the shortfall counts up to 3.3 GB.
+    var short = document.querySelector('.gauge .fig.short');
+    if (short && motion) {
+      var final = short.textContent, target = parseFloat(final);
+      short.textContent = '0.0 GB';
+      onView(short.closest('.gauge'), function () {
+        setTimeout(function () {
+          var t0 = performance.now(), d = 900;
+          (function step(t) {
+            var k = Math.min(1, (t - t0) / d);
+            short.textContent = (target * ease(k)).toFixed(1) + ' GB';
+            if (k < 1) requestAnimationFrame(step); else short.textContent = final;
+          })(t0);
+        }, 1700);
+      }, 0.3);
+    }
+
+    // 4. Crop / Draw: the frame steps through crop, paint, erase and ask; each step is a button.
+    var demo = document.querySelector('.crop-demo');
+    if (demo) {
+      var buttons = demo.querySelectorAll('[data-go]'), auto = 0;
+      var stage = function (n) {
+        demo.dataset.stage = n;
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.go === n)); });
+      };
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () { auto++; stage(+b.dataset.go); });
+      });
+      if (motion) {
+        demo.classList.add('no-anim'); stage(0); demo.offsetWidth; demo.classList.remove('no-anim');
+        onView(demo, async function () {
+          var me = ++auto;
+          var at = [[300, 1], [1500, 2], [2200, 3], [1300, 4]];
+          for (var i = 0; i < at.length; i++) { await wait(at[i][0]); if (me !== auto) return; stage(at[i][1]); }
+        }, 0.45);
+      }
+    }
+
+    // 5. Layout: drag the date's box (pointer or arrow keys). Near the bottom right corner it snaps to the
+    //    box the redraw used; Redraw with layout then shows the real redrawn poster.
+    var pd = document.querySelector('.poster-demo');
+    if (pd) {
+      var svg = pd.querySelector('.boxes'), g = pd.querySelector('.date-handle'), vis = pd.querySelector('.boxes .date'), rect = vis.querySelector('rect'), label = vis.querySelector('text');
+      var home = { x: 14, y: 35, w: 72, h: 12 }, goal = { x: 56, y: 86, w: 41, h: 10 }, box = Object.assign({}, home), tween = 0;
+      var draw = function () {
+        rect.setAttribute('x', box.x); rect.setAttribute('y', box.y); rect.setAttribute('width', box.w); rect.setAttribute('height', box.h);
+        label.setAttribute('x', box.x + .6); label.setAttribute('y', box.y - 1.4);
+        // The invisible handle follows by transform; its size is set only when a move settles.
+        g.style.transform = 'translate(calc(' + box.x + ' / ' + g.dataset.w + ' * 100%), calc(' + box.y + ' / ' + g.dataset.h + ' * 100%))';
+      };
+      var size = function () { g.dataset.w = box.w; g.dataset.h = box.h; g.style.width = box.w + '%'; g.style.height = box.h + '%'; draw(); };
+      g.dataset.w = 72; g.dataset.h = 12;
+      var animateTo = function (to, d) {
+        var me = ++tween, from = Object.assign({}, box), t0 = performance.now();
+        if (!motion) { box = Object.assign({}, to); size(); return Promise.resolve(); }
+        return new Promise(function (res) {
+          (function step(t) {
+            if (me !== tween) return res();
+            var k = Math.min(1, (t - t0) / d), e = ease(k);
+            ['x', 'y', 'w', 'h'].forEach(function (p) { box[p] = from[p] + (to[p] - from[p]) * e; });
+            draw();
+            if (k < 1) requestAnimationFrame(step); else res();
+          })(t0);
+        });
+      };
+      var near = function () { return Math.hypot(box.x + box.w / 2 - (goal.x + goal.w / 2), box.y + box.h / 2 - (goal.y + goal.h / 2)) < 18; };
+      var settle = function () {
+        if (near()) { pd.dataset.state = 'moved'; animateTo(goal, 350).then(size); }
+      };
+      var unit = function () { return 100 / svg.getBoundingClientRect().width; };
+      var drag = null;
+      g.addEventListener('pointerdown', function (e) {
+        if (pd.dataset.state === 'redrawn') return;
+        tween++; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, bx: box.x, by: box.y };
+        g.setPointerCapture(e.pointerId); g.classList.add('dragging'); e.preventDefault();
+      });
+      g.addEventListener('pointermove', function (e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var u = unit();
+        box.x = Math.max(0, Math.min(100 - box.w, drag.bx + (e.clientX - drag.x) * u));
+        box.y = Math.max(0, Math.min(100 - box.h, drag.by + (e.clientY - drag.y) * u));
+        if (pd.dataset.state === 'moved' && !near()) pd.dataset.state = 'start';
+        draw();
+      });
+      var up = function () { if (!drag) return; drag = null; g.classList.remove('dragging'); settle(); };
+      g.addEventListener('pointerup', up);
+      g.addEventListener('pointercancel', up);
+      g.addEventListener('keydown', function (e) {
+        var step = e.shiftKey ? 8 : 2, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+        if (!d || pd.dataset.state === 'redrawn') return;
+        e.preventDefault(); tween++;
+        box.x = Math.max(0, Math.min(100 - box.w, box.x + d[0]));
+        box.y = Math.max(0, Math.min(100 - box.h, box.y + d[1]));
+        draw(); if (pd.dataset.state === 'moved' && !near()) pd.dataset.state = 'start';
+        settle();
+      });
+      pd.querySelector('.redraw').addEventListener('click', async function () {
+        if (pd.dataset.state !== 'moved') { pd.dataset.state = 'moved'; await animateTo(goal, 700); size(); await wait(motion ? 250 : 0); }
+        pd.dataset.state = 'redrawn';
+        pd.querySelector('.reset').focus({ preventScroll: true });
+      });
+      pd.querySelector('.reset').addEventListener('click', function () {
+        tween++; box = Object.assign({}, home); size(); pd.dataset.state = 'start';
+        g.focus({ preventScroll: true });
+      });
+      if (motion) { pd.classList.add('armed'); onView(pd, function () { setTimeout(function () { pd.classList.add('seen'); }, 300); }, 0.5); }
+    }
+  })();
+</script>
+<script is:inline>
+  // Sections fade and rise a few pixels as they come into view, once.
+  (function () {
+    if (!document.documentElement.classList.contains('motion') || !('IntersectionObserver' in window)) return;
     var items = [];
-    groups.forEach(function (sel) {
+    ['main .head', 'main .ba', '.made > figure', '.gauge', '#api pre', '.tables > .tbl', '.start > li'].forEach(function (sel) {
       var byParent = new Map();
       document.querySelectorAll(sel).forEach(function (el) {
         var n = byParent.get(el.parentNode) || 0;
         byParent.set(el.parentNode, n + 1);
         el.classList.add('reveal');
-        el.style.setProperty('--i', el.dataset.i || Math.min(n, 5));
+        el.style.setProperty('--i', Math.min(n, 4));
         items.push(el);
       });
     });
-    if (!('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in'); }); return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
     items.forEach(function (el) { io.observe(el); });
-  })();
-</script>
-<dialog id="zoom" aria-label="Enlarged example">
-  <div class="zoom-imgs"></div>
-  <button type="button" class="zoom-close" aria-label="Close">×</button>
-</dialog>
-<script is:inline>
-  // Click to enlarge the examples: the app screenshot in a dialog (tall ones scroll); a click or Esc closes it.
-  (function () {
-    var dlg = document.getElementById('zoom');
-    if (!dlg || !dlg.showModal) return;
-    var box = dlg.querySelector('.zoom-imgs');
-    document.querySelectorAll('.zoom').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var img = document.createElement('img');
-        img.src = btn.dataset.zoom;
-        img.alt = btn.dataset.alt;
-        box.textContent = '';
-        box.appendChild(img);
-        dlg.showModal();
-        dlg.scrollTop = 0;
-        document.documentElement.style.overflow = 'hidden';
-      });
-    });
-    dlg.addEventListener('click', function () { dlg.close(); });
-    dlg.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
   })();
 </script>
 <Analytics />
@@ -383,24 +830,27 @@ const zooms = await Promise.all(examples.map((e) => zoomSrc(e.img)));
 </html>
 
 <style is:global>
-/* Layout: one 1120px column; plain and tinted bands alternate. Colors are the "Lake" brand (docs/brand/README.md). */
+/* Direction: a still lake at dawn. Quiet mist neutrals, the Lake blue (docs/brand/README.md) only for actions
+   and links, and the color left to the images. Headlines in Newsreader, text in IBM Plex Sans, mono for figures. */
 :root {
-  --bg: #f4f6f8; --surface: #e9eef2; --raise: #fff; --line: #d3dbe2;
-  --fg: #18212b; --muted: #5a6875; --accent: #2f6fa3; --accent-fill: #2f6fa3; --accent-ink: #fff; --logo: #2f6fa3; --hill: #7f97ab;
-  --code-bg: #141b22; --code-fg: #e4ecf2; --code-str: #8cc4f0; --code-com: #8a9aa8;
-  --display: 'Bricolage Grotesque Variable', 'Avenir Next', system-ui, sans-serif;
+  --bg: #f5f5f6; --surface: #ebebee; --raise: #fff; --line: rgb(28 31 40 / .1); --line-strong: rgb(28 31 40 / .18);
+  --fg: #1c1f26; --muted: #5c606d; --faint: #767a86;
+  --accent: #2f6fa3; --accent-fill: #2f6fa3; --accent-hover: #285f8c; --accent-ink: #fff; --logo: #2f6fa3;
+  --code-bg: #16181d; --code-fg: #e6e7eb; --code-str: #9cc6ea; --code-com: #8a8e99;
+  --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --body: 'IBM Plex Sans', -apple-system, 'Helvetica Neue', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
-  --bg: #11161c; --surface: #18202a; --raise: #1f2934; --line: #2c3845;
-  --fg: #e8eef3; --muted: #9aa9b6; --accent: #6aa6e0; --accent-fill: #2f6fa3; --accent-ink: #fff; --logo: #7db7e8; --hill: #4f6a82;
-  --code-bg: #0b1015; color-scheme: dark } }
+  --bg: #111317; --surface: #1c1e24; --raise: #1a1c21; --line: rgb(232 234 240 / .09); --line-strong: rgb(232 234 240 / .16);
+  --fg: #e9eaee; --muted: #a2a5b0; --faint: #858893;
+  --accent: #6aa6e0; --logo: #7db7e8; --code-bg: #0c0d10; color-scheme: dark } }
 :root[data-theme='dark'] {
-  --bg: #11161c; --surface: #18202a; --raise: #1f2934; --line: #2c3845;
-  --fg: #e8eef3; --muted: #9aa9b6; --accent: #6aa6e0; --accent-fill: #2f6fa3; --accent-ink: #fff; --logo: #7db7e8; --hill: #4f6a82;
-  --code-bg: #0b1015; color-scheme: dark }
+  --bg: #111317; --surface: #1c1e24; --raise: #1a1c21; --line: rgb(232 234 240 / .09); --line-strong: rgb(232 234 240 / .16);
+  --fg: #e9eaee; --muted: #a2a5b0; --faint: #858893;
+  --accent: #6aa6e0; --logo: #7db7e8; --code-bg: #0c0d10; color-scheme: dark }
 
 * { box-sizing: border-box }
 html { scroll-behavior: smooth; scroll-padding-top: 72px }
@@ -408,181 +858,430 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased }
 a { color: inherit }
 img { display: block; max-width: 100%; height: auto }
-.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
-h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.08; text-wrap: balance; margin: 0; letter-spacing: -0.015em }
-h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem) }
-h3 { font-size: 1.2rem; font-weight: 550; letter-spacing: 0 }
-p { margin: 0 }
-.lede { color: var(--muted); font-size: 1.08rem; max-width: 62ch }
-.eyebrow { font: 500 .75rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent) }
-.mono { font-family: var(--mono); font-size: .92em }
-section { padding-block: clamp(56px, 8vw, 104px) }
-section.alt { background: var(--surface) }
-.head { display: grid; gap: 14px; margin-bottom: 40px }
-.head.flush { margin-bottom: 0 }
-.more { display: inline-block; margin-top: 20px; color: var(--accent); font-weight: 600; text-decoration: none }
-.more:hover { text-decoration: underline }
+p, h1, h2, h3, figure, ol, dl, dd { margin: 0 }
+ol { padding: 0; list-style: none }
+code { font: .9em var(--mono) }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)) }
 
-nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 96%, transparent); border-bottom: 1px solid var(--line) }
-nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px }
-.brand { display: flex; align-items: center; gap: 9px; text-decoration: none }
-.brand .mark { width: 28px; height: 28px; fill: var(--fg); flex: none }
-.brand .wm { font: 600 1.3rem/1 'Figtree', var(--body); letter-spacing: -0.02em }
-.links { display: flex; gap: 22px; font-size: .92rem; color: var(--muted); margin-left: auto }
-.links a { text-decoration: none } .links a:hover { color: var(--fg) }
-.nav-dl { margin-left: 18px; padding: 6px 14px; border-radius: 99px; background: var(--accent-fill); color: var(--accent-ink); font-size: .88rem; font-weight: 500; text-decoration: none }
-.nav-dl:hover { filter: brightness(1.08) }
-@media (max-width: 760px) { .links { gap: 16px } .links .wide-only { display: none } .nav-dl { margin-left: 14px } nav .wrap { gap: 14px } }
+h1, h2 { font-family: var(--serif); font-weight: 400; text-wrap: balance; letter-spacing: -0.02em }
+h2 { font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1.1 }
+h3 { font: 500 1rem/1.4 var(--body) }
+.lede { color: var(--muted); font-size: 1.125rem; line-height: 1.6; max-width: 36rem; text-wrap: pretty }
+.lede a, .note a { color: var(--accent); text-underline-offset: 3px }
+.note { color: var(--muted); font-size: .9375rem; max-width: 44rem }
+.more { display: inline-block; margin-top: 24px; color: var(--accent); font-weight: 500; text-underline-offset: 3px }
+.n { font: 400 .8125rem var(--mono); color: var(--faint); font-variant-numeric: tabular-nums }
+
+/* Signature: what the person typed, set as the app's chat bubble. */
+.bubble { display: inline-block; max-width: 100%; padding: 8px 14px; border-radius: 18px 18px 18px 6px; background: var(--surface); color: var(--fg); font: 400 .9375rem/1.45 var(--body) }
+
+section { padding-block: clamp(72px, 9vw, 120px); border-top: 1px solid var(--line) }
+.head { display: grid; gap: 16px; margin-bottom: 48px; max-width: 44rem }
+.head.flush { margin-bottom: 0 }
+
+nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 94%, transparent); border-bottom: 1px solid var(--line) }
+nav .wrap { display: flex; align-items: center; gap: 24px; height: 60px }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none }
+.brand .mark { width: 26px; height: 26px; fill: var(--fg); flex: none }
+.brand .wm { font: 600 1.25rem/1 'Figtree', var(--body); letter-spacing: -0.02em }
+.links { display: flex; gap: 24px; font-size: .9375rem; color: var(--muted); margin-left: auto }
+.links a { text-decoration: none; transition: color .15s var(--ease) } .links a:hover { color: var(--fg) }
+.nav-dl { padding: 6px 12px; border-radius: 8px; background: var(--accent-fill); color: var(--accent-ink); font-size: .875rem; font-weight: 500; text-decoration: none; transition: background-color .15s var(--ease) }
+.nav-dl:hover { background: var(--accent-hover) }
+@media (max-width: 760px) { .links { gap: 16px } .links .wide-only { display: none } nav .wrap { gap: 16px } }
 @media (max-width: 440px) { .links .mid-only { display: none } }
 
 .btns { display: flex; flex-wrap: wrap; gap: 12px }
-.btns.end { margin-top: 44px }
-.btn { display: inline-flex; align-items: center; gap: 9px; font: 600 .98rem var(--body); text-decoration: none; padding: 13px 20px; border-radius: 10px; border: 1px solid var(--line); background: var(--raise); color: var(--fg) }
-.btn.primary { background: var(--accent-fill); color: var(--accent-ink); border-color: var(--accent-fill) }
+.btns.end { margin-top: 48px }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; font: 500 1rem var(--body); text-decoration: none; border-radius: 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--fg); transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .1s var(--ease) }
+.btn:hover { background: var(--surface) }
+.btn:active { transform: scale(.98) }
+.btn.primary { background: var(--accent-fill); color: var(--accent-ink); border-color: transparent }
+.btn.primary:hover { background: var(--accent-hover) }
 .btn svg { width: 18px; height: 18px; fill: currentColor }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px }
-@media (prefers-reduced-motion: no-preference) { .btn { transition: transform .15s } .btn:hover { transform: translateY(-1px) } }
 
-/* Motion. Everything below applies only with html.motion, which is set when reduced motion is not requested. */
-@keyframes rise { from { opacity: 0; transform: translate3d(0, 12px, 0) } to { opacity: 1; transform: translate3d(0, 0, 0) } }
-@keyframes sunrise { from { transform: translateY(9px); opacity: .2 } to { transform: none; opacity: 1 } }
+/* Hero: short centered copy, then the real edit across the full width, fading up into the page. */
+.hero { padding-top: clamp(48px, 6vw, 80px) }
+.hero-copy { display: grid; justify-items: center; text-align: center; gap: 24px }
+.hero h1 { font-size: clamp(2.5rem, 5.2vw, 4.25rem); line-height: 1.04; letter-spacing: -0.03em; max-width: 22ch }
+.hero .lede { font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); max-width: 42rem }
+.hero .btns { justify-content: center; margin-top: 8px }
+.req { font: .8125rem/1.6 var(--mono); color: var(--faint); text-wrap: balance }
+.req a { color: var(--muted); text-underline-offset: 3px }
+.seam { position: absolute; top: 18%; bottom: 0; left: var(--x); width: 1px; background: rgb(255 255 255 / .85); pointer-events: none }
+.seam::after { content: ''; position: absolute; top: 58%; left: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: rgb(255 255 255 / .94) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1f26' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 18px no-repeat; box-shadow: 0 2px 8px rgb(0 0 0 / .18) }
+/* Hero: a diffLX window rebuilt in HTML, in the app's own dark look, playing one real chat (sped up).
+   The markup's default is the finished chat; the script (html.motion only) rewinds it and plays it once. */
+.demo { margin-top: clamp(32px, 4vw, 48px) }
+.appwin { position: relative; max-width: 1040px; margin: 0 auto; padding: 0 20px }
+.aw { --aw-bg: #25282b; --aw-side: #2a2d30; --aw-raise: #36393d; --aw-line: rgb(255 255 255 / .1); --aw-fg: #ececed; --aw-2: #a3a6ab; --aw-3: #74787d; --aw-accent: #3a84cf;
+  display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 780px; border-radius: 14px; overflow: hidden; background: var(--aw-bg); color: var(--aw-fg);
+  font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--body); -webkit-font-smoothing: antialiased; text-align: left;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .35), inset 0 0 0 1px var(--aw-line), 0 32px 64px -32px rgb(16 20 28 / .45) }
+.aw p { margin: 0 }
+.aw svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+
+.aw-side { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--aw-side); border-right: 1px solid rgb(0 0 0 / .25) }
+.aw-lights { display: flex; align-items: center; gap: 8px; height: 28px; padding-left: 4px; margin-bottom: 8px }
+.aw-lights i { width: 12px; height: 12px; border-radius: 50%; background: #4a4d51 }
+.aw-toggle { width: 18px; height: 18px; margin-left: auto; color: var(--aw-2) }
+.aw-new { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--aw-raise); font-size: 13px }
+.aw-new svg { width: 14px; height: 14px }
+.aw-recent-h { margin-top: 12px !important; padding-left: 6px; font-size: 11px; font-weight: 600; color: var(--aw-3) }
+.aw-recent { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; background: rgb(255 255 255 / .08); color: var(--aw-2) }
+.aw-recent span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.aw-recent b { font-weight: 600; color: var(--aw-accent); letter-spacing: .05em }
+.aw-status { margin-top: auto; padding: 12px; border-radius: 10px; background: rgb(255 255 255 / .05) }
+.aw-status p { display: flex; align-items: center; gap: 8px; font-weight: 600 }
+.aw-status i { width: 8px; height: 8px; border-radius: 50%; background: #3fbf5f }
+
+.aw-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden }
+.aw-side { min-height: 0 }
+.aw-view { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32px); mask-image: linear-gradient(to bottom, transparent 0, #000 32px) }
+.aw-scroll { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 640px; margin: 0 auto; padding: 40px 24px 8px }
+.aw-msg { display: flex; flex-direction: column; align-items: flex-end; gap: 6px }
+.aw-bubble { max-width: 75%; padding: 8px 14px; border-radius: 16px; background: var(--aw-raise) }
+.aw-planning { display: none !important; align-items: center; gap: 6px; font-size: 11px; color: var(--aw-2) }
+.aw-msg.planning .aw-planning { display: flex !important }
+.aw-spin { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .2); border-top-color: var(--aw-2) }
+.aw-spin.big { width: 28px; height: 28px; border-width: 2.5px }
+.motion .aw-spin { animation: aw-spin .9s linear infinite }
+@keyframes aw-spin { to { transform: rotate(1turn) } }
+
+.aw-turn { display: flex; flex-direction: column; gap: 8px; align-items: flex-start }
+.aw-head { display: flex; gap: 8px; align-items: baseline }
+.aw-head b { font-weight: 600 }
+.aw-head span { color: var(--aw-2) }
+.aw-img { position: relative; width: 480px; max-width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12) }
+.aw-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.aw-ph { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 255 255 / .06) }
+.aw-ph.src img { filter: blur(14px); opacity: .6; transform: scale(1.08) }
+.aw-ph .aw-spin { position: relative }
+.aw-pill { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 12px; background: rgb(48 51 55 / .92); font-size: 11px; font-variant-numeric: tabular-nums }
+.aw-bar { display: none; width: 64px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .18); overflow: hidden }
+.aw-bar i { display: block; height: 100%; background: var(--aw-accent); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .3s var(--ease) }
+.aw-pill.steps .aw-bar { display: block }
+.aw-btns { display: flex; flex-wrap: wrap; gap: 6px }
+.aw-btns span { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 6px; background: var(--aw-raise); font-size: 12px }
+.aw-save svg { width: 14px; height: 14px }
+.aw-meta { font-size: 11px; color: var(--aw-2) }
+/* Finished by default; .active is the image being made. */
+.aw-turn .aw-ph, .aw-turn .aw-pill, .aw-turn .aw-cancel { display: none }
+.aw-turn.active .aw-ph { display: grid }
+.aw-turn.active .aw-pill, .aw-turn.active .aw-cancel { display: flex }
+.aw-turn.active .aw-res, .aw-turn.active .aw-done, .aw-turn.active .aw-secs { display: none }
+
+.aw-empty { display: none; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px; text-align: center }
+.aw.s-empty .aw-empty { display: flex }
+.aw.s-empty .aw-view { justify-content: center }
+.aw.s-empty .aw-recent { visibility: hidden }
+.aw-mark { width: 40px; height: 40px; fill: #e8eef3 !important; stroke: none !important }
+.aw-empty-h { font: 400 28px/1.2 'New York', ui-serif, var(--serif) }
+.aw-empty-p { max-width: 340px; color: var(--aw-2) }
+.aw-starters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 460px; margin-top: 4px !important }
+.aw-starters span { padding: 6px 12px; border-radius: 7px; background: var(--aw-raise) }
+.aw [data-t].off { display: none }
+
+.aw-composer { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 640px; margin: 0 auto; padding: 8px 24px 16px }
+.aw-sugg { display: flex; gap: 8px; overflow: hidden; white-space: nowrap }
+.aw-sugg span { flex: none; padding: 4px 10px; border-radius: 6px; background: var(--aw-raise); font-size: 12px }
+.aw.nosugg .aw-sugg { visibility: hidden }
+.aw-box { display: grid; gap: 10px; padding: 10px 12px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14) }
+.aw-field { position: relative; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.aw-caret { display: none; width: 1.5px; height: 15px; margin-left: 1px; vertical-align: -3px; background: var(--aw-accent) }
+.aw.typing .aw-caret { display: inline-block }
+.aw-ph-text { color: var(--aw-3) }
+.aw.typing .aw-ph-text { display: none }
+.aw-ctrls { display: flex; align-items: center; gap: 12px; font-size: 11px }
+.aw-clip { width: 15px; height: 15px; color: var(--aw-accent) }
+.aw-menu { display: inline-flex; align-items: center; gap: 2px; color: var(--aw-accent) }
+.aw-menu svg { width: 12px; height: 12px }
+.aw-route { color: var(--aw-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0 }
+.aw-send { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; border-radius: 50%; background: rgb(255 255 255 / .12); color: var(--aw-3); transition: background-color .2s var(--ease), color .2s var(--ease) }
+.aw-send svg { width: 14px; height: 14px; stroke-width: 2 }
+.aw-send .stop { display: none; fill: currentColor; stroke: none; width: 12px; height: 12px }
+.aw.can .aw-send { background: var(--aw-accent); color: #fff }
+.aw.gen .aw-send .up { display: none }
+.aw.gen .aw-send .stop { display: block }
+
+/* Entrances while it plays: a short rise for new rows, the first image fading up, the edit wiping across. */
+@keyframes aw-rise { from { opacity: 0; transform: translate3d(0, 8px, 0) } }
+@keyframes aw-fade { from { opacity: 0; transform: scale(.985) } }
+@keyframes aw-wipe { from { clip-path: inset(0 100% 0 0) } }
+.motion .aw.playing [data-t].in { animation: aw-rise .45s var(--ease) both }
+.motion .aw.playing .aw-turn.landed .aw-res { animation: aw-fade .6s var(--ease) both }
+.motion .aw.playing .aw-turn.landed .aw-res.wipe-in { animation: aw-wipe 1.1s var(--ease) both }
+.motion .aw.playing .aw-empty.leaving { opacity: 0; transform: translateY(-8px); transition: opacity .3s var(--ease), transform .3s var(--ease) }
+.aw-scroll.glide { transition: transform .7s var(--ease) }
+
+.demo figcaption { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 12px; margin-top: 16px; font-size: .875rem; color: var(--faint); text-align: center }
+.demo-replay { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+
+@media (max-width: 760px) {
+  .appwin { padding: 0 12px }
+  .aw { grid-template-columns: minmax(0, 1fr); height: 640px }
+  .aw-scroll, .aw-composer { max-width: none }
+  .aw-side { display: none }
+  .aw-scroll { padding: 32px 16px 8px; gap: 16px }
+  .aw-composer { padding: 8px 12px 12px }
+  .aw-img { width: 100% }
+  .aw-starters span:nth-child(n+2) { display: none }
+  .aw-sugg span:nth-child(n+3) { display: none }
+  .aw-ctrls { gap: 8px }
+  .aw-ctrls .aw-menu:first-of-type { display: none }
+}
+
+/* Before and after: two halves of one picture, the sentence that made the change sitting on the seam. */
+.ba { display: grid; gap: 12px }
+.tag { position: absolute; left: 12px; bottom: 12px; padding: 0 8px; border-radius: 6px; font: .75rem/1.6 var(--mono); color: #fff; background: rgb(0 0 0 / .5) }
+.bubble.at-seam { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(80%, 440px); text-align: center; border-radius: 18px; background: rgb(255 255 255 / .94); color: #1c1f26; box-shadow: 0 4px 16px rgb(20 22 30 / .14) }
+.ba-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px }
+.ba .meta { justify-self: center }
+@media (max-width: 760px) { .ba-row { grid-template-columns: 1fr } }
+.meta { font: .8125rem var(--mono); color: var(--faint) }
+.made { display: grid; grid-template-columns: 832fr 1754fr; gap: 24px; margin-top: 64px; align-items: start }
+.made img { width: 100%; height: auto; border-radius: 12px }
+.made figure:last-child img { aspect-ratio: 1216 / 832; height: auto }
+.made figcaption { display: grid; gap: 8px; justify-items: start; margin-top: 16px }
+@media (max-width: 760px) { .made { grid-template-columns: 1fr; gap: 40px } .made figure:first-child { max-width: 360px } }
+.versions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem }
+.vchips { display: inline-flex; gap: 4px }
+.vchip { padding: 0 8px; border-radius: 6px; font: .8125rem/1.6 var(--mono); color: var(--muted); background: var(--surface) }
+.vchip.on { background: var(--accent-fill); color: #fff }
+
+/* Agent: the copy beside a chat rebuilt in HTML, so every word is readable. */
+.agent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start }
+@media (max-width: 900px) { .agent { grid-template-columns: 1fr; gap: 48px } }
+.steps { display: grid; margin-bottom: 24px }
+.steps li { display: grid; grid-template-columns: 24px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line) }
+.steps .n { padding-top: 2px }
+.steps p { color: var(--muted); font-size: .9375rem; margin-top: 4px }
+.chat { display: grid; gap: 16px; padding: 24px; border-radius: 20px; background: var(--raise); border: 1px solid var(--line) }
+.bubble.me { justify-self: end; max-width: 85%; border-radius: 18px 18px 6px 18px }
+.bubble.them { border-radius: 18px 18px 18px 6px; background: color-mix(in srgb, var(--surface) 60%, var(--raise)); border: 1px solid var(--line) }
+.refs { display: flex; gap: 8px; justify-content: flex-end }
+.refs figure { width: 88px }
+.refs img, .result img { border-radius: 10px; width: 100% }
+.refs figcaption { margin-top: 4px; font: .75rem var(--mono); color: var(--faint); text-align: center }
+.result { max-width: 360px }
+.result figcaption { margin-top: 8px; font: .75rem/1.5 var(--mono); color: var(--faint) }
+.reply { display: grid; grid-template-columns: 24px 1fr; gap: 8px; margin-top: 8px }
+.reply .who { width: 20px; height: 20px; fill: var(--fg); margin-top: 8px }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.choices span { padding: 4px 12px; border-radius: 8px; font-size: .875rem; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent) }
+.chat-note { font-size: .875rem; color: var(--faint); padding-left: 32px }
+.every-step { margin-top: 80px; border-top: 1px solid var(--line-strong) }
+.every-step summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 20px 0; cursor: pointer; list-style: none; font: 400 1.5rem/1.2 var(--serif); letter-spacing: -0.01em }
+.every-step summary::-webkit-details-marker { display: none }
+.every-step summary::after { content: '+'; margin-left: auto; font: 400 1.25rem var(--mono); color: var(--faint) }
+.every-step[open] summary::after { content: '−' }
+.every-step summary span { font: .875rem var(--body); color: var(--faint); letter-spacing: 0 }
+.every-step summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px }
+.every-step .flow { margin-top: 16px }
+
+/* Memory: the gauge leads on the left, the reasons on the right. */
+.mem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center }
+.mem .gauge { order: -1 }
+@media (max-width: 900px) { .mem { grid-template-columns: 1fr; gap: 48px } .mem .gauge { order: 0 } }
+.facts { display: grid; gap: 16px; margin-top: 32px; max-width: 32rem }
+.facts div { padding-top: 16px; border-top: 1px solid var(--line) }
+.facts dt { font-weight: 500 }
+.facts dd { color: var(--muted); font-size: .9375rem; margin-top: 2px }
+.gauge { background: var(--raise); border: 1px solid var(--line); border-radius: 20px; padding: 24px; display: grid; gap: 20px; font-variant-numeric: tabular-nums }
+.gauge-row { display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; color: var(--muted) }
+.gauge-row span:first-child { color: var(--fg); font-weight: 500 }
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.figures div { display: grid; gap: 4px; align-content: start }
+.figures .lbl { font-size: .8125rem; color: var(--muted) }
+.figures .fig { font: 400 1.75rem/1.1 var(--mono); letter-spacing: -0.02em }
+.figures .fig.short { color: var(--accent) }
+.bar { position: relative; height: 28px; margin-right: 15%; border-radius: 6px; background: var(--surface) }
+.bar .used { position: absolute; inset: 0 auto 0 0; width: 74.2%; border-radius: 6px 0 0 6px; background: color-mix(in srgb, var(--fg) 22%, var(--surface)) }
+.bar .free { position: absolute; inset: 0 auto 0 74.2%; width: 25.8%; background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--accent) 30%, transparent) 4px 8px) }
+.bar .need { position: absolute; top: -4px; bottom: -4px; left: 74.2%; width: 39.6%; border: 1.5px dashed var(--accent); border-radius: 0 8px 8px 0 }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .8125rem; color: var(--muted) }
+.legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: 1px }
+.k-used::before { background: color-mix(in srgb, var(--fg) 22%, var(--surface)) }
+.k-free::before { background: color-mix(in srgb, var(--accent) 45%, transparent) }
+.k-need::before { box-shadow: inset 0 0 0 1.5px var(--accent) }
+.warn { padding: 16px; border-radius: 12px; background: var(--surface); font-size: .9375rem }
+.warn .choices { margin-top: 12px }
+.verdict { font-size: .875rem; color: var(--muted) }
+.motion .gauge .used { transform-origin: left; animation: fill 1.1s var(--ease) .2s both paused }
+.motion .gauge .free, .motion .gauge .need { animation: appear .4s var(--ease) 1.1s both paused }
+.motion .gauge.in .bar > div { animation-play-state: running }
 @keyframes fill { from { transform: scaleX(0) } }
 @keyframes appear { from { opacity: 0 } }
-.motion .hero-copy > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both }
-.motion .hero-copy > :nth-child(2) { animation-delay: .08s }
-.motion .hero-copy > :nth-child(3) { animation-delay: .16s }
-.motion .hero-copy > :nth-child(4) { animation-delay: .24s }
-.motion .hero-copy > :nth-child(n+5) { animation-delay: .32s }
-/* The screenshot waits until its image is decoded (the script adds .ready), so it never decodes mid-animation. */
-.motion .hero .shot { opacity: 0 }
-.motion .hero .shot.ready { animation: rise .8s cubic-bezier(.2,.7,.2,1) both }
-.motion nav .mark path { animation: sunrise 1.1s cubic-bezier(.2,.7,.2,1) .1s both }
-.motion .reveal { opacity: 0; transform: translate3d(0, 14px, 0); will-change: opacity, transform; transition: opacity .55s ease-out, transform .55s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 70ms) }
-.motion .reveal.in { opacity: 1; transform: translate3d(0, 0, 0) }
-.motion .reveal.done { will-change: auto; transition-delay: 0s }
-.motion .gauge .bar > div { animation-play-state: paused }
-.motion .gauge .used { transform-origin: left; animation: fill 1.1s cubic-bezier(.3,.7,.2,1) .25s both paused }
-.motion .gauge .free, .motion .gauge .need { animation: appear .5s ease 1.2s both paused }
-.motion .gauge.in .bar > div { animation-play-state: running }
-/* Hover: the reveal owns the card's own transition, so only its image moves. */
-.motion .edit img { transition: transform .25s ease }
-.motion .ex img { transition: transform .5s ease } .motion .ex:hover img { transform: scale(1.03) }
-.ex:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) }
-.motion .edit figure:hover img { transform: translateY(-3px) }
 
-.hero { padding-block: clamp(48px, 7vw, 88px) 0; overflow: hidden }
-.hero-copy { display: grid; gap: 22px; max-width: 760px }
-.hero h1 { font-size: clamp(2.5rem, 6.4vw, 4.6rem) }
-.hero h1 em { font-style: normal; color: var(--accent) }
-.req { font: .85rem var(--mono); color: var(--muted) }
-.req a { color: var(--accent) }
-.shot { margin-top: 48px; border-radius: 14px 14px 0 0; overflow: hidden; border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -10px 60px -20px color-mix(in srgb, var(--accent) 35%, transparent) }
+/* Crop / Draw: one wide before and after, the four steps in a quiet row under it. */
+.head.split { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 64px; align-items: end }
+@media (max-width: 860px) { .head.split { grid-template-columns: 1fr } }
 
-.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px }
-@media (max-width: 400px) { .examples { grid-template-columns: 1fr } }
-.ex { margin: 0; background: var(--raise); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; grid-template-rows: auto 1fr }
-/* The whole app screenshot at the card's full width, in its own shape; cards in a row can differ in height. */
-.zoom > img { width: 100%; height: auto; display: block; background: #1e1e1e }
-/* Click to enlarge: the card's picture is a button that opens the app screenshot in #zoom (tall chats scroll). */
-.zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-in }
-.zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
-.zoom-hint { position: absolute; top: 8px; right: 8px; font: 500 .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #000a; padding: 2px 8px; border-radius: 99px; opacity: 0; transition: opacity .2s }
-.zoom:hover .zoom-hint, .zoom:focus-visible .zoom-hint { opacity: 1 }
-@media (hover: none) { .zoom-hint { opacity: 1 } }
-#zoom { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; overflow-y: auto; overscroll-behavior: contain }
-#zoom::backdrop { background: rgb(0 0 0 / .88) }
-#zoom[open] { display: grid; justify-items: center; align-items: start; cursor: zoom-out }
-.zoom-imgs { padding: 56px 16px 32px; display: grid; place-items: center; min-height: 100% }
-.zoom-imgs img { display: block; width: min(92vw, 960px); height: auto; border-radius: 10px; border: 1px solid #fff2 }
-.zoom-close { position: fixed; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 99px; border: 1px solid #fff4; background: #000a; color: #fff; font-size: 22px; line-height: 1; cursor: pointer }
-/* Two square crops side by side: 2/1 keeps each half square, so nothing is cut off (at 4/3 the removed mug was). */
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; aspect-ratio: 2/1; background: var(--line) }
-.pair > div { position: relative; overflow: hidden }
-.pair img { width: 100%; height: 100%; object-fit: cover; display: block }
-.pair span { position: absolute; left: 8px; bottom: 8px; font: 500 .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #000a; padding: 2px 7px; border-radius: 99px }
-.ex figcaption { padding: 16px 18px; display: grid; gap: 8px; align-content: start }
-.ex q { font-weight: 600 }
-.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font: .8rem var(--mono); color: var(--muted) }
-.meta b { color: var(--accent); font-weight: 500 }
+/* Layout: copy on the left, the poster you can rearrange and the plan-first message box on the right. */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: start }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; gap: 48px } }
+.plan-first { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line) }
+.plan-first h3 { font: 400 1.5rem/1.2 var(--serif); letter-spacing: -0.01em; margin-bottom: 8px }
+.plan-first > p { color: var(--muted); font-size: .9375rem; margin-bottom: 16px }
+.composer { display: grid; gap: 8px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--raise) }
+.composer p { font-size: .9375rem }
+.lchip { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px; border-radius: 6px; font-size: .8125rem; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent) }
+.lchip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5 }
 
-.agent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: start }
-.steps { list-style: none; padding: 0; margin: 0; display: grid }
-.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line) }
-.steps li:first-child { border-top: 0 }
-.steps .n { font: 500 .85rem var(--mono); color: var(--accent); padding-top: 3px }
-.steps p { color: var(--muted); font-size: .95rem; margin-top: 4px }
-.stack { display: grid; gap: 16px }
-.stack img, .gauge img { border-radius: 10px; border: 1px solid var(--line) }
-.stack .cap { font: .8rem var(--mono); color: var(--muted); margin-top: -6px }
-@media (max-width: 860px) { .agent { grid-template-columns: 1fr } }
+/* Compare: one frame, the result revealed past a seam you can drag (pointer) or move with the arrow keys (range). */
+.cmp { position: relative; overflow: hidden; border-radius: 16px; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none }
+.cmp img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; pointer-events: none }
+.cmp.big img { aspect-ratio: 16 / 9 }
+.cmp .after { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 var(--x)) }
+.cmp .seam { top: 0 }
+.cmp .seam::after { top: 50% }
+.cmp-range { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0 }
+.cmp:has(.cmp-range:focus-visible) .seam::after { outline: 2px solid var(--accent); outline-offset: 2px }
+.cmp .tag.at-left { left: 12px; right: auto }
+.cmp .tag.at-right { left: auto; right: 12px }
+.ba-row .cmp { border-radius: 12px }
+.ba-row .bubble.at-seam { top: 12px; font-size: .875rem; padding: 6px 12px }
 
-.mem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center }
-@media (max-width: 860px) { .mem { grid-template-columns: 1fr } }
-.gauge { background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 14px; font-variant-numeric: tabular-nums }
-.gauge-row { display: flex; justify-content: space-between; font: .85rem var(--mono); color: var(--muted); gap: 12px; flex-wrap: wrap }
-.bar { position: relative; height: 34px; margin-right: 15%; border-radius: 8px; background: var(--surface); border: 1px solid var(--line) }
-.bar .used { border-radius: 7px 0 0 7px }
-.bar .used { position: absolute; inset: 0 auto 0 0; width: 74.2%; background: color-mix(in srgb, var(--hill) 55%, var(--surface)) }
-.bar .free { position: absolute; inset: 0 auto 0 74.2%; width: 25.8%; background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--accent) 22%, transparent) 6px 12px) }
-.bar .need { position: absolute; top: -1px; bottom: -1px; left: 74.2%; width: 39.6%; border: 2px dashed var(--accent); border-radius: 0 8px 8px 0 }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .85rem; color: var(--muted) }
-.legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px }
-.k-used::before { background: color-mix(in srgb, var(--hill) 55%, var(--surface)) }
-.k-free::before { background: color-mix(in srgb, var(--accent) 40%, transparent) }
-.k-need::before { background: var(--accent) }
-.k-short { color: var(--fg); font-weight: 600 } .k-short::before { display: none !important }
-.verdict { font-size: .95rem; border-left: 3px solid var(--accent); padding-left: 12px }
-.facts { display: grid; gap: 14px; margin-top: 24px }
-.facts div { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--muted) }
-.facts b { color: var(--fg) }
-.facts svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 2; margin-top: 4px }
+/* Agent chat: plays itself once when it comes into view (html.motion only); Replay runs it again. */
+.ref { position: relative }
+.ref::after { content: ''; position: absolute; inset: -3px -3px auto -3px; aspect-ratio: 1; border-radius: 12px; box-shadow: 0 0 0 2px var(--accent); opacity: 0; transition: opacity .25s var(--ease); pointer-events: none }
+.ref.look::after { opacity: 1 }
+.plan { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: center; font: .8125rem/1.5 var(--mono); color: var(--muted) }
+.plan .who, .reply .who { width: 20px; height: 20px; fill: var(--fg) }
+.res-img { position: relative }
+.making { position: absolute; inset: 0; display: grid; align-content: end; gap: 8px; padding: 16px; border-radius: 10px; background: var(--surface); font-size: .8125rem; color: var(--muted); opacity: 0; transition: opacity .4s var(--ease); pointer-events: none }
+.making i { display: block; height: 2px; border-radius: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left }
+.chat.making-now .making { opacity: 1 }
+.chat.making-now .making i { transform: scaleX(1); transition: transform 1.6s var(--ease) }
+.chat-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; padding-left: 32px }
+.chat-foot .chat-note { padding-left: 0 }
+.replay { padding: 0; border: 0; background: none; font: 400 .875rem var(--body); color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px }
+.motion .chat.armed [data-step], .motion .chat.armed .result figcaption { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity .45s var(--ease), transform .45s var(--ease) }
+.motion .chat.armed [data-step].shown, .motion .chat.armed .result.done figcaption { opacity: 1; transform: none }
+.motion .chat.armed .result .res-img img { opacity: 0; transition: opacity .6s var(--ease) }
+.motion .chat.armed .result.done .res-img img { opacity: 1 }
 
-.edit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px }
-.edit.layout { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-.layout-first { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: center; margin-top: 36px }
-.layout-first figure { margin: 0 }
-.layout-first img { border-radius: 10px; border: 1px solid var(--line); width: 100% }
-.layout-first h3 { margin: 0 0 8px }
-.layout-first p { margin: 0 0 16px; color: var(--muted) }
-#layout .foot { margin-top: 28px; color: var(--muted); font-size: .92rem }
-@media (max-width: 700px) { .layout-first { grid-template-columns: 1fr } .layout-first figure { max-width: 420px; margin: 0 auto } }
-@media (max-width: 900px) { .edit { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-@media (max-width: 700px) { .edit.layout { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto } }
-@media (max-width: 480px) { .edit { grid-template-columns: 1fr } }
-.edit figure { margin: 0; display: grid; gap: 10px; align-content: start }
-.edit img { border-radius: 10px; border: 1px solid var(--line); aspect-ratio: 1; object-fit: cover; width: 100% }
-.edit figcaption { font-size: .92rem; color: var(--muted) }
-.edit figcaption b { display: block; color: var(--fg); font-family: var(--display); font-weight: 550; font-size: 1.05rem }
+/* Memory: the need box grows past what is free, then the shortfall counts up. */
+.motion .gauge .need { transform-origin: left; animation: grow .7s var(--ease) 1.1s both paused }
+.motion .gauge .warn, .motion .gauge .verdict { animation: rise .5s var(--ease) 1.9s both paused }
+.motion .gauge.in .warn, .motion .gauge.in .verdict { animation-play-state: running }
+@keyframes grow { from { transform: scaleX(.02); opacity: 0 } }
 
-.api { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; align-items: center }
-@media (max-width: 860px) { .api { grid-template-columns: 1fr } }
-pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 12px; padding: 20px 22px; overflow-x: auto; font: .85rem/1.7 var(--mono); border: 1px solid var(--line); min-width: 0 }
+/* Crop / Draw: one frame that steps through crop, paint, erase and ask; the steps are buttons. */
+.crop-demo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center }
+@media (max-width: 900px) { .crop-demo { grid-template-columns: 1fr; gap: 24px } }
+.stage-frame { position: relative; border-radius: 16px; overflow: hidden }
+.stage-frame img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover }
+.stage-frame .after { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 100%); transition: clip-path 1.1s var(--ease) }
+.stage-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.stage-frame .dim { fill: rgb(0 0 0 / .45); opacity: 0; transition: opacity .6s var(--ease) }
+.stage-frame .crop { fill: none; stroke: #fff; stroke-width: .3; stroke-dasharray: 1.2 .8; opacity: 0; transition: opacity .6s var(--ease) }
+.stage-frame .mark { fill: none; stroke: #ff3319; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s var(--ease), opacity .5s var(--ease) }
+.stage-frame .ask { opacity: 0; transition: opacity .4s var(--ease), transform .4s var(--ease); transform: translate(-50%, 8px) }
+.stage-cap { position: absolute; left: 12px; bottom: 12px; right: 12px; display: grid; justify-items: start; pointer-events: none }
+.stage-cap span { grid-area: 1 / 1; padding: 0 8px; border-radius: 6px; font: .75rem/1.6 var(--mono); color: #fff; background: rgb(0 0 0 / .5); opacity: 0; transition: opacity .3s var(--ease) }
+.crop-demo[data-stage='1'] .stage-cap [data-cap='1'], .crop-demo[data-stage='2'] .stage-cap [data-cap='2'],
+.crop-demo[data-stage='3'] .stage-cap [data-cap='3'], .crop-demo[data-stage='4'] .stage-cap [data-cap='4'] { opacity: 1 }
+.crop-demo:is([data-stage='1'], [data-stage='2'], [data-stage='3']) .dim { opacity: 1 }
+.crop-demo:is([data-stage='1'], [data-stage='2'], [data-stage='3']) .crop { opacity: 1 }
+.crop-demo:is([data-stage='2'], [data-stage='3'], [data-stage='4']) .circle { stroke-dashoffset: 0 }
+.crop-demo:is([data-stage='0'], [data-stage='1']) .mark { opacity: 0 }
+.crop-demo[data-stage='2'] .stray { stroke-dashoffset: 0; transition-delay: .7s }
+.crop-demo[data-stage='3'] .stray { stroke-dashoffset: 0; opacity: 0 }
+.crop-demo[data-stage='4'] .stray { stroke-dashoffset: 0; opacity: 0; transition: none }
+.crop-demo[data-stage='4'] .ask { opacity: 1; transform: translate(-50%, 0) }
+.crop-demo[data-stage='4'] .after { clip-path: inset(0 0 0 0); transition-delay: .5s }
+.crop-demo[data-stage='4'] .circle { opacity: 0; transition: opacity .5s var(--ease) 1.2s }
+.stages { display: grid; gap: 4px }
+.stages button { width: 100%; display: grid; grid-template-columns: 24px 1fr; gap: 0; padding: 16px; border: 0; border-radius: 12px; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; transition: background-color .15s var(--ease) }
+.stages button:hover { background: color-mix(in srgb, var(--surface) 60%, transparent) }
+.stages button[aria-pressed='true'] { background: var(--raise); box-shadow: 0 0 0 1px var(--line) }
+.stages button[aria-pressed='true'] .n { color: var(--accent) }
+.stages .n { padding-top: 2px }
+.stages .st { display: grid; gap: 2px }
+.stages b { font-weight: 500 }
+.stages .st > span { color: var(--muted); font-size: .9375rem }
+.stages button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.no-anim, .no-anim * { transition: none !important }
+
+/* Layout: drag the date's box on the poster; redraw swaps in the real redrawn poster. */
+.poster-frame { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 1 }
+.poster-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.poster-frame .pa { opacity: 0; transition: opacity .9s var(--ease) }
+.poster-demo[data-state='redrawn'] .pa { opacity: 1 }
+.boxes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity .5s var(--ease) }
+.poster-demo[data-state='redrawn'] .boxes { opacity: 0; pointer-events: none }
+.boxes .box rect { fill: rgb(255 255 255 / .04); stroke: #fff; stroke-width: .35; stroke-dasharray: 1.4 .9 }
+.boxes text { font: 400 3.2px var(--mono); fill: #fff; paint-order: stroke; stroke: rgb(0 0 0 / .65); stroke-width: .6px }
+.date-handle { position: absolute; left: 0; top: 0; width: 72%; height: 12%; transform: translate(calc(14 / 72 * 100%), calc(35 / 12 * 100%)); padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: grab; touch-action: none }
+.date-handle.dragging { cursor: grabbing }
+.date-handle:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.poster-demo[data-state='redrawn'] .date-handle { visibility: hidden }
+.boxes .date rect { stroke: #8cc4f0; stroke-width: .5 }
+.poster-demo[data-state='moved'] .date rect { stroke: #6aa6e0; fill: rgb(106 166 224 / .14); stroke-dasharray: none }
+.boxes .target { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: .3; stroke-dasharray: .8 .8; transition: opacity .3s var(--ease) }
+.poster-demo[data-state='moved'] .target { opacity: 0 }
+.boxes .route { fill: none; stroke: rgb(255 255 255 / .45); stroke-width: .3; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.2s var(--ease), opacity .3s var(--ease) }
+.motion .poster-demo.armed .route { stroke-dashoffset: 1 }
+.motion .poster-demo.armed.seen .route { stroke-dashoffset: 0 }
+.poster-demo:not([data-state='start']) .route { opacity: 0 }
+.poster-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px }
+.hint { flex: 1 1 220px; display: grid; font-size: .9375rem; color: var(--muted) }
+.hint span { grid-area: 1 / 1; opacity: 0; transition: opacity .3s var(--ease) }
+.poster-demo[data-state='start'] [data-hint='start'], .poster-demo[data-state='moved'] [data-hint='moved'], .poster-demo[data-state='redrawn'] [data-hint='redrawn'] { opacity: 1 }
+.btn.small { height: 40px; padding: 0 16px; font-size: .9375rem }
+.poster-demo .reset { display: none }
+.poster-demo[data-state='redrawn'] .reset { display: inline-flex }
+.poster-demo[data-state='redrawn'] .redraw { display: none }
+.poster-demo[data-state='start'] .redraw { background: transparent; color: var(--fg); border-color: var(--line-strong) }
+.poster-demo[data-state='start'] .redraw:hover { background: var(--surface) }
+
+/* API */
+.api { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: center }
+@media (max-width: 860px) { .api { grid-template-columns: 1fr; gap: 40px } }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 14px; padding: 24px; overflow-x: auto; font: .8125rem/1.75 var(--mono); min-width: 0 }
 pre .c { color: var(--code-com) } pre .s { color: var(--code-str) }
 
-.tables { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start }
+/* Models */
+.tables { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start }
 @media (max-width: 900px) { .tables { grid-template-columns: 1fr } }
-.tbl { background: var(--raise); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto }
-.tbl h3 { padding: 18px 20px 6px }
-.tbl .sub { padding: 0 20px 12px; font-size: .85rem; color: var(--muted) }
-.tbl .sub.foot { padding: 12px 20px 16px; border-top: 1px solid var(--line) }
-table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums }
-th, td { text-align: left; padding: 11px 20px; border-top: 1px solid var(--line); white-space: nowrap; vertical-align: top }
-@media (max-width: 700px) { table { width: 100% } th, td { white-space: normal; padding: 10px 8px } th:first-child, td:first-child { padding-left: 16px } th:last-child, td:last-child { padding-right: 16px } }
-th { font: 500 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
-td.note { white-space: normal; color: var(--muted); min-width: 200px }
-@media (max-width: 700px) { td.note { min-width: 0 } }
+.tbl { overflow-x: auto }
+.tbl h3 { font: 400 1.5rem/1.2 var(--serif); letter-spacing: -0.01em }
+.tbl .sub { margin: 4px 0 20px; font-size: .875rem; color: var(--muted) }
+.tbl .sub.foot { margin: 16px 0 0 }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap }
+th:last-child, td:last-child { padding-right: 0 }
+th { font: 400 .8125rem var(--body); color: var(--faint); border-bottom-color: var(--line-strong) }
+td.r, th.r { text-align: right }
+td.r { font: .875rem var(--mono) }
+td.note-cell { white-space: normal; color: var(--muted); min-width: 200px }
+@media (max-width: 700px) { th, td { white-space: normal } td.note-cell { min-width: 0 } }
 
-.start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px }
-@media (max-width: 860px) { .start { grid-template-columns: 1fr } }
-.start > div { border-top: 2px solid var(--accent); padding-top: 18px; display: grid; gap: 8px; align-content: start }
-.start .n { font: 500 .8rem var(--mono); color: var(--accent) }
-.start p { color: var(--muted) }
+/* Get started */
+.start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px }
+@media (max-width: 860px) { .start { grid-template-columns: 1fr; gap: 0 } .start li { padding-block: 20px } }
+.start li { display: grid; gap: 8px; align-content: start; padding-top: 20px; border-top: 1px solid var(--line) }
+.start p { color: var(--muted); font-size: .9375rem }
 
-footer { border-top: 1px solid var(--line); padding-block: 40px; color: var(--muted); font-size: .9rem }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px }
+footer { border-top: 1px solid var(--line); padding-block: 48px; color: var(--muted); font-size: .875rem }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px }
 footer .brand { color: var(--fg); align-self: start }
-footer .cols { display: flex; gap: 48px; flex-wrap: wrap }
-footer .cols div { display: grid; gap: 6px; align-content: start }
-footer .cols b { color: var(--fg); font-weight: 600 }
-footer .cols a { text-decoration: none } footer .cols a:hover { color: var(--fg) }
+footer .cols { display: flex; gap: 64px; flex-wrap: wrap }
+footer .cols div { display: grid; gap: 8px; align-content: start }
+footer .cols b { color: var(--fg); font-weight: 500 }
+footer .cols a { text-decoration: none; transition: color .15s var(--ease) } footer .cols a:hover { color: var(--fg) }
+
+/* Motion, only with html.motion (set when reduced motion is not requested): one fade and rise on load, once on scroll. */
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 8px, 0) } }
+.motion .hero-copy > * { animation: rise .6s var(--ease) both }
+.motion .hero-copy > :nth-child(2) { animation-delay: .06s }
+.motion .hero-copy > :nth-child(3) { animation-delay: .12s }
+.motion .hero-copy > :nth-child(4) { animation-delay: .18s }
+.motion .demo { animation: rise .8s var(--ease) .2s both }
+.motion .reveal { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(var(--i, 0) * 60ms) }
+.motion .reveal.in { opacity: 1; transform: none }
 </style>
