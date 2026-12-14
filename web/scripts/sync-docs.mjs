@@ -65,6 +65,8 @@ page('getting-started', 'Getting started', 'Requirements and how to install diff
 page('using-difflx', 'Using diffLX', 'Make and edit images with chat, with examples and a tour of the app.',
   `${get('How to use diffLX')}\n\n## What you can make\n\n${get('What you can make', { promote: false })}\n\n## Tour of the app\n\n${get('Tour of the app', { promote: false })}`);
 page('crop-and-draw', 'Crop / Draw', 'Show the part of an image to change, then say what to do.', get('Edit with Crop / Draw'));
+page('other-apps', 'Use from other apps', 'Make and edit images with diffLX from Claude Code, Codex or Antigravity, with no API key.',
+  get('Use diffLX from Claude Code, Codex or Antigravity'));
 page('agent', 'The agent', 'How the agent on your Mac plans each message.', get('The agent'));
 page('models', 'Models', 'The image models diffLX runs, and how to add more.', get('Image models'));
 page('memory', 'How diffLX controls memory', 'How the engine keeps your Mac usable while it works.', get('How diffLX controls memory'));

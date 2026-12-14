@@ -12,6 +12,7 @@ dependencies = [
     "anthropic>=1",
     "fastapi>=0.146.0",
     "huggingface-hub>=1.33.0",
+    "mcp>=2.3,<3",
     "mflux @ git+https://github.com/mflux-community/mflux.git@8a7fd0a486635f670ef90e02efe1c051ed3f133c",
     "pillow>=13,<14",
     "python-multipart>=0.0.32",

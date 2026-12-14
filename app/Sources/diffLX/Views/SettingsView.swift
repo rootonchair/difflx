@@ -12,6 +12,7 @@ struct SettingsView: View {
             ModelsSettings().tabItem { Label("Models", systemImage: "square.stack.3d.up") }.tag("models")
             MemorySettings().tabItem { Label("Memory", systemImage: "memorychip") }.tag("memory")
             IntelligenceSettings().tabItem { Label("Intelligence", systemImage: "sparkles") }.tag("intelligence")
+            OtherAppsSettings().tabItem { Label("Other Apps", systemImage: "app.connected.to.app.below.fill") }.tag("other-apps")
             EngineSettings().tabItem { Label("Engine", systemImage: "gearshape.2") }.tag("engine")
         }
         .padding(16)

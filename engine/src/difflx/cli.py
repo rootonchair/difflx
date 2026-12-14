@@ -26,6 +26,37 @@ def _watch_parent(parent_pid: int) -> None:
     threading.Thread(target=loop, name="difflx-parent-watch", daemon=True).start()
 
 
+def _write_discovery(path: str, port: int, token: str) -> None:
+    """Where other agents' `difflx mcp` finds this engine: its port and token, readable only by this user.
+    Removed when the engine exits normally; a stale file is caught by its pid and a health check."""
+    import atexit
+    import json
+
+    from difflx import __version__
+
+    tmp = f"{path}.tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        json.dump({"port": port, "token": token, "pid": os.getpid(), "version": __version__}, fh)
+    os.replace(tmp, path)
+
+    def remove():
+        try:
+            with open(path) as fh:
+                if json.load(fh).get("pid") == os.getpid():
+                    os.remove(path)
+        except (OSError, ValueError):
+            pass
+
+    atexit.register(remove)
+
+
+def _mcp(_args) -> None:
+    from difflx.mcp_server import run
+
+    run()
+
+
 def _serve(args) -> None:
     if args.parent_pid:
         _watch_parent(args.parent_pid)
@@ -54,6 +85,8 @@ def _serve(args) -> None:
             port = server.servers[0].sockets[0].getsockname()[1]
             with open(args.port_file, "w") as fh:
                 fh.write(str(port))
+            if args.discovery_file:
+                _write_discovery(args.discovery_file, port, args.token or os.environ.get("DIFFLX_TOKEN") or "")
             print(f"DIFFLX_READY port={port}", flush=True)
 
         threading.Thread(target=announce, daemon=True).start()
@@ -101,7 +134,11 @@ def main(argv: list[str] | None = None) -> None:
     serve.add_argument("--log-level", default="info")
     serve.add_argument("--short-buffers", action="store_true", help="experimental; uses much more memory")
     serve.add_argument("--parent-pid", type=int, default=None, help="exit when this process is gone")
+    serve.add_argument("--discovery-file", default=None, help="write port and token here for `difflx mcp`")
     serve.set_defaults(func=_serve)
+
+    mcp = sub.add_parser("mcp", help="MCP server (stdio) for other agents, using the running diffLX app")
+    mcp.set_defaults(func=_mcp)
 
     pull = sub.add_parser("pull", help="Download a model")
     pull.add_argument("model")

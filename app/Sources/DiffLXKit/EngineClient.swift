@@ -364,11 +364,47 @@ public final class EngineClient: @unchecked Sendable {
         }
     }
 
-    private func stream(path: String, body: [String: Any]) -> AsyncThrowingStream<EngineEvent, Error> {
+    /// A job's events, every one so far and then live, until it ends: how the app follows a job another
+    /// agent started.
+    public func jobEvents(_ jobId: String) -> AsyncThrowingStream<EngineEvent, Error> {
+        stream(path: "v1/jobs/\(jobId)/events", method: "GET", body: nil)
+    }
+
+    /// Jobs other agents start through diffLX's MCP server: every one of this engine run, then live.
+    public func activity() -> AsyncThrowingStream<ExternalJob, Error> {
         AsyncThrowingStream { continuation in
             let worker = _Concurrency.Task {
                 do {
-                    let req = try request(path, method: "POST", json: body)
+                    let (bytes, response) = try await session.bytes(for: try request("v1/activity"))
+                    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    guard (200..<300).contains(status) else { throw EngineClientError.http(status, nil, nil) }
+                    for try await line in bytes.lines where line.hasPrefix("data:") {
+                        let json = Data(line.dropFirst(5).trimmingCharacters(in: .whitespaces).utf8)
+                        if let job = try? JSONDecoder().decode(ExternalJob.self, from: json) { continuation.yield(job) }
+                    }
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in worker.cancel() }
+        }
+    }
+
+    /// What the window shows, for other agents' get_selection (and the model menu, for their jobs).
+    public func putWindowState(_ state: WindowState) async throws {
+        var req = try request("v1/ui/state", method: "PUT")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONEncoder().encode(state)
+        struct OK: Decodable { var ok: Bool }
+        _ = try await send(req, as: OK.self)
+    }
+
+    private func stream(path: String, method: String = "POST", body: [String: Any]?) -> AsyncThrowingStream<EngineEvent, Error> {
+        AsyncThrowingStream { continuation in
+            let worker = _Concurrency.Task {
+                do {
+                    let req = try request(path, method: method, json: body)
                     let (bytes, response) = try await session.bytes(for: req)
                     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
                     guard (200..<300).contains(status) else {

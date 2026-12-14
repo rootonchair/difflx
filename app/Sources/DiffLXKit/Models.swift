@@ -110,6 +110,8 @@ public struct Turn: Codable, Identifiable, Hashable, Sendable {
     public var attachments: [String]  // result ids attached to a user turn
     public var attachmentInputs: [MediaInput]?
     public var created: Date
+    /// The other agent that asked for this, through diffLX's MCP server ("Claude Code"); nil for the user's own.
+    public var via: String?
 
     public init(
         id: String = UUID().uuidString, sessionId: String, index: Int, kind: TurnKind, text: String = "",

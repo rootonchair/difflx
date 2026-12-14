@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 
 from difflx import __version__
 from difflx.engine import Engine, Job, RequestError
+from difflx.hub import Hub
 from difflx.workflow import WorkflowError, WorkflowPlan
 
 log = logging.getLogger("difflx.api")
@@ -59,6 +60,8 @@ def create_app(engine: Engine | None = None, token: str | None = None) -> FastAP
     token = token if token is not None else os.environ.get("DIFFLX_TOKEN") or None
     app = FastAPI(title="diffLX", version=__version__)
     app.state.engine = engine
+    hub = Hub(engine)
+    app.state.hub = hub
 
     def auth(request: Request) -> None:
         if not token:
@@ -205,6 +208,38 @@ def create_app(engine: Engine | None = None, token: str | None = None) -> FastAP
         body = await _json_or_empty(request)
         job = await asyncio.to_thread(engine.retry_workflow, job_id, body.get("from_step"))
         return await _respond(job, stream=bool(body.get("stream")), response_format=body.get("response_format"))
+
+    # -- other agents (MCP) and the app's window --------------------------------------
+    @app.post("/v1/external/jobs", dependencies=[Depends(auth)])
+    async def external_job(request: Request):
+        return await asyncio.to_thread(hub.submit_external, await _json_or_empty(request))
+
+    @app.get("/v1/activity", dependencies=[Depends(auth)])
+    async def activity():
+        """Jobs other agents start, as server-sent events (every one of this run first). The app follows it."""
+        async def gen():
+            q = hub.subscribe()
+            try:
+                while True:
+                    try:
+                        item = await asyncio.wait_for(q.get(), timeout=15)
+                    except asyncio.TimeoutError:
+                        yield ": keep-alive\n\n"
+                        continue
+                    yield f"event: external_job\ndata: {json.dumps(item)}\n\n"
+            finally:
+                hub.unsubscribe(q)
+
+        return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+    @app.put("/v1/ui/state", dependencies=[Depends(auth)])
+    async def put_ui_state(request: Request):
+        hub.set_ui_state(await _json_or_empty(request))
+        return {"ok": True}
+
+    @app.get("/v1/ui/state", dependencies=[Depends(auth)])
+    async def get_ui_state():
+        return hub.ui_state()
 
     # -- admin ------------------------------------------------------------------------
     @app.post("/admin/models/{model_id}/pull", dependencies=[Depends(auth)])
