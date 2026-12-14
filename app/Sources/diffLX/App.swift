@@ -8,7 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model: AppModel
 
     override init() {
-        // Before AppModel reads the settings or the data folder: carry over a Mac's data from dMLX.
+        // DiffLXApp.init already ran it (first thing at launch); this keeps the delegate safe on its own.
         LegacyMigration.run(bundleID: Bundle.main.bundleIdentifier)
         model = AppModel()
         super.init()
@@ -50,7 +50,12 @@ struct DiffLXApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     private var model: AppModel { delegate.model }
 
-    init() { Guide.configure() }
+    init() {
+        // First, before anything makes the data folder (the tips go in it): carry over a Mac's data from
+        // dMLX. SwiftUI runs this before it creates the app delegate.
+        LegacyMigration.run(bundleID: Bundle.main.bundleIdentifier)
+        Guide.configure()
+    }
 
     var body: some Scene {
         Window("diffLX", id: "main") {

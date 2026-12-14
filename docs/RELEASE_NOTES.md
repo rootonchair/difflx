@@ -1,3 +1,15 @@
+# diffLX v0.1.1
+
+A fix for Macs that ran dMLX.
+
+## Fixed
+
+- **Your dMLX chats and images come back.** diffLX 0.1.0 made its own data folder before it moved the one
+  from dMLX, so on a Mac that ran dMLX it opened empty, with everything left in
+  `~/Library/Application Support/dMLX`. 0.1.1 moves the data first. If 0.1.0 already opened empty, 0.1.1
+  moves your dMLX data in on its first launch and puts 0.1.0's unused folder in the Trash. A diffLX folder
+  that has chats or images in it is never replaced.
+
 # diffLX v0.1.0
 
 The first release: dMLX is now diffLX, and the app is signed and notarized, so macOS opens it without the
