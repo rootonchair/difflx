@@ -1,10 +1,34 @@
-# Unreleased
+# diffLX v0.1.0
 
+The first release: dMLX is now diffLX, and the app is signed and notarized, so macOS opens it without the
+Open Anyway step.
+
+## Highlights
+
+- **Signed and notarized.** diffLX is signed with a Developer ID and notarized by Apple. macOS asks once to
+  confirm opening an app from the internet, and that is all.
 - **dMLX is now diffLX.** The website moves to [difflx.dmlx.app](https://difflx.dmlx.app) and the code to
   [github.com/rootonchair/difflx](https://github.com/rootonchair/difflx). On first launch diffLX moves your
   models, chats and settings from `~/Library/Application Support/dMLX`, and asks once to read the API keys
   dMLX kept in the Keychain. The `DMLX_*` environment variables are now `DIFFLX_*`, and the engine's
   Python package and command are `difflx`.
+- **The app keeps its signature.** The engine's Python caches go to `~/Library/Caches/io.github.difflx.app`,
+  not into the app, which could make macOS report the app as damaged.
+
+## Requirements
+
+Apple Silicon, macOS 15+, 16 GB memory or more. About 7–11 GB of disk for the image model and the agent.
+
+## Install
+
+Open the `.dmg` and drag diffLX onto the Applications folder (a `.zip` of the same app is also attached), then
+open it from Applications. The first-run setup downloads the models.
+
+## Known issues
+
+See [Known issues](KNOWN_ISSUES.md).
+
+---
 
 # diffLX v0.1.0-beta5
 

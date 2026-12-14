@@ -1,8 +1,7 @@
-# Known issues — v0.1 beta 5
+# Known issues — v0.1
 
 | Area | Issue | Workaround / plan |
 |---|---|---|
-| Install | The app is ad-hoc signed, not notarized. macOS blocks the first launch. | Open the app once, then **System Settings → Privacy & Security → Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/diffLX.app`. (Right-click → Open no longer works on macOS 15+.) Notarized builds need an Apple Developer ID. |
 | Hardware | The 16 GB target is tested on a loaded 24 GB Mac and on a simulated 16 GB Mac, **not on a real 16 GB machine**. | The simulation holds back the missing memory and applies the same gate (no critical pressure, swap-in ≤ 64 MB/s). |
 | Speed | Edits take about twice as long as new images (the reference image doubles the sequence): ~37 s at 1024² on a base M5, ~45 s when it loads one part at a time to save memory. | Pro/Max chips are proportionally faster. |
 | Speed | Lowest-memory mode (used only when memory is very tight) reads the model from disk block by block: about 25% slower. | Close a few apps; the engine picks a faster mode by itself when there is room. |
@@ -10,7 +9,7 @@
 | Reproducibility | A fixed seed reproduces the same image within a memory mode. Lowest-memory mode runs the model uncompiled, so its image can differ very slightly (≈1/255 on average) from the same seed in other modes. | — |
 | Previews | No live preview frames yet; the card shows progress (and the blurred source image while editing). | Planned: cheap latent previews. |
 | Agent services | Ollama is tested end to end. The Claude and ChatGPT connections are tested only against recorded replies, not against the live services. A service's own model can plan differently from the agents on this Mac, which are the ones measured in `docs/benchmarks/`. | Report a problem with the service and model you use. |
-| Features | No video, no mask-based inpainting (Crop / Draw paints visible marks that the edit model reads), no upscaling, no LoRA in this beta. | On the roadmap (`difflx-spec.md` §13). |
+| Features | No video, no mask-based inpainting (Crop / Draw paints visible marks that the edit model reads), no upscaling, no LoRA yet. | On the roadmap (`difflx-spec.md` §13). |
 | Models | Only FLUX.2 Klein, FLUX.3 Klein, Z-Image, Qwen Image 2.1, ERNIE Image Turbo, MOSS Image, FIBO 2, Ideogram 4, Boogu Image Turbo, Iris 3B Turbo and Krea 2 Turbo models in mflux format can be added; other mflux families need a table entry and a memory measurement (task 15). ERNIE, MOSS, FIBO 2, Ideogram 4, Boogu and Krea 2 are slow (minutes per 1024 px image). Memory estimates for added 9B and base models are derived, not measured on every variant. | Pick an mflux-community version; report variants that misbehave. |
 | Layout | Ideogram 4 sometimes draws stray, garbled letters in empty parts of a poster. | A model limit; a redraw with another seed, or MOSS Image, usually avoids it. |
 | Layout | A follow-up edit of a Layout poster ("make it warmer") goes to an edit model such as FLUX.2 Klein, which keeps the picture but not the boxes, and can change colours you did not ask for. Moving a box by typing it is not supported yet. | Drag the box in Crop / Draw → Layout and choose **Redraw with layout**. Planned (task 18). |

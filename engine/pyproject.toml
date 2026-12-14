@@ -1,6 +1,6 @@
 [project]
 name = "difflx"
-version = "0.1.0b5"
+version = "0.1.0"
 description = "Local image generation server for Apple Silicon (MLX)"
 readme = "README.md"
 authors = [
