@@ -37,7 +37,7 @@ export default defineConfig({
         './src/styles/docs.css',
       ],
       sidebar: [
-        { label: 'Start here', items: ['docs/getting-started', 'docs/using-difflx', 'docs/crop-and-draw'] },
+        { label: 'Start here', items: ['docs/getting-started', 'docs/using-difflx', 'docs/crop-and-draw', 'docs/other-apps'] },
         { label: 'How it works', items: ['docs/agent', 'docs/models', 'docs/memory'] },
         { label: 'Reference', items: ['docs/api', 'docs/build-from-source', 'docs/known-issues', 'docs/release-notes'] },
       ],

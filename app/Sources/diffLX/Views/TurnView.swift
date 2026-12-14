@@ -42,6 +42,10 @@ struct UserBubble: View {
                         }
                     }
                 }
+                if let via = turn.via {
+                    Label("From \(via)", systemImage: "arrow.down.forward.app")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 if editing {
                     editor
                 } else {

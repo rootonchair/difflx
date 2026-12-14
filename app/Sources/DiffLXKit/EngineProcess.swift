@@ -69,7 +69,9 @@ public final class EngineProcess {
             let key = PromptSecretStore.load()
             if !key.isEmpty { env["DIFFLX_PROMPT_API_KEY"] = key }
         }
-        let serveArgs = ["serve", "--port", "0", "--port-file", portFile.path, "--parent-pid", String(ProcessInfo.processInfo.processIdentifier)]
+        // The discovery file is how other agents' `difflx mcp` finds this engine (port and token, this user only).
+        let serveArgs = ["serve", "--port", "0", "--port-file", portFile.path, "--parent-pid", String(ProcessInfo.processInfo.processIdentifier),
+                         "--discovery-file", Store.dataDirectory().appendingPathComponent("engine.json").path]
 
         // 1. Bundled engine: Contents/Resources/engine/python/bin/python3
         if let resources = Bundle.main.resourceURL {

@@ -262,6 +262,52 @@ The engine removes the agent from memory before the image job starts. If there i
 uses simple rules to route messages. For more data, refer to
 [`docs/benchmarks/agent-models.md`](docs/benchmarks/agent-models.md) and [`tasks/`](tasks/).
 
+## Use diffLX from Claude Code, Codex or Antigravity
+
+Claude Code, Codex and Antigravity can make and edit images with diffLX. They plan with their own sign-in
+and model, so you need no API key, and the images are still made on your Mac. Every image they make also
+appears in the diffLX window as it renders: you can compare versions, mark changes with Crop / Draw or
+Layout, and save from there.
+
+**Add diffLX.** Open **Settings → Other Apps** and click **Add** next to Claude Code, Codex or Antigravity.
+diffLX runs that tool's own `mcp add` command. Restart the tool afterwards. To add it by hand, copy the
+command from the same tab:
+
+```sh
+claude mcp add --scope user difflx -- /Applications/diffLX.app/Contents/Resources/difflx-mcp
+codex mcp add difflx -- /Applications/diffLX.app/Contents/Resources/difflx-mcp
+agy mcp add difflx /Applications/diffLX.app/Contents/Resources/difflx-mcp
+```
+
+Any other app that supports MCP servers over stdio can run
+`/Applications/diffLX.app/Contents/Resources/difflx-mcp` the same way.
+
+**Use it.** Ask in your own words, for example "make a poster for Saturday's market with diffLX", or "make
+image 2 warmer". The tool writes the prompt; diffLX uses it exactly as written. diffLX opens itself when the
+tool needs it.
+
+| Tool | What it does |
+|---|---|
+| `generate_image` | A new image: square, landscape or portrait, or an exact size. Optional model, seed and layout boxes. |
+| `edit_image` | Edits an image, with up to three reference images. |
+| `get_selection` | What the diffLX window shows: the open creation, its images and the version picked of each, the images attached in the message box (Crop / Draw results), and layout boxes. |
+| `get_image` | Shows an image to the tool. |
+| `wait_for_image`, `cancel_image` | Follow or stop a long job. |
+| `list_models` | The downloaded models, what each can do, and the ones chosen in diffLX. |
+
+The tool can refer to an image by its number in diffLX ("image 3"), by a file path, or by the id that diffLX
+returned. Use the diffLX window to point at things: pick a version, attach a Crop / Draw result, or draw
+layout boxes, then tell the tool "use the one I marked in diffLX". It calls `get_selection` and sees your
+choice. The model menu in diffLX sets the model for the tool's requests too, unless the tool names one.
+
+Each answer carries a small preview and the path of the full-size image in
+`~/Library/Application Support/diffLX/results`. A job that runs longer than about 40 seconds returns a job
+id, and the tool calls `wait_for_image`, so no tool's time limit cuts a slow render short.
+
+The tool and diffLX talk only on this Mac. diffLX writes the engine's address and a private token to
+`~/Library/Application Support/diffLX/engine.json`, readable only by you, each time it starts. A file left
+from an earlier run is ignored.
+
 ## Requirements
 
 - An Apple Silicon Mac (M1 or newer), with macOS 15 or later

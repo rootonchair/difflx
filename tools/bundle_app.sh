@@ -83,6 +83,17 @@ uv pip install --python "$PY" --no-cache --break-system-packages --no-deps "$(gr
 uv pip install --python "$PY" --no-cache --break-system-packages --no-deps "$ROOT/engine" >/dev/null
 rm -f "$REQ" "$REQ.rest"
 
+echo "==> Adding the MCP launcher for other agents"
+# What Claude Code, Codex or Antigravity run to use diffLX (Settings → Other Apps adds it for them). It runs
+# the bundled Python with its caches outside the app, like the engine, so the app's signature stays valid.
+cat > "$APP/Contents/Resources/difflx-mcp" <<'LAUNCHER'
+#!/bin/sh
+# diffLX's MCP server for other agents. It uses the running diffLX app, and opens it when needed.
+here="$(cd "$(dirname "$0")" && pwd -P)"
+exec "$here/engine/python/bin/python3" -I -X "pycache_prefix=$HOME/Library/Caches/io.github.difflx.app/pycache" -m difflx.cli mcp "$@"
+LAUNCHER
+chmod 755 "$APP/Contents/Resources/difflx-mcp"
+
 echo "==> Smoke-testing the bundled engine"
 "$PY" -I -c "import difflx, difflx.api, difflx.adapters.mflux_adapter, mflux.models.flux2.variants, mflux.models.z_image.variants.z_image, mlx_lm, mlx_vlm; print('engine import ok', difflx.__version__)"
 
@@ -124,6 +135,20 @@ if [ "$IDENTITY" != "-" ]; then
   # -B: writing bytecode into the signed bundle would break its seal.
   "$PY" -I -B -c "import difflx.api, mlx.core as mx, mlx_vlm; print('signed engine ok', mx.array([1, 2]).sum().item())"
 fi
+# The MCP launcher starts and lists its tools (it needs no running app for that).
+python3 - "$APP/Contents/Resources/difflx-mcp" <<'CHECK'
+import json, subprocess, sys
+p = subprocess.Popen([sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+send = lambda m: (p.stdin.write(json.dumps(m) + "\n"), p.stdin.flush())
+send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "build", "version": "1"}}})
+p.stdout.readline()
+send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+tools = [t["name"] for t in json.loads(p.stdout.readline())["result"]["tools"]]
+p.kill()
+assert "generate_image" in tools, tools
+print("MCP launcher ok:", ", ".join(tools))
+CHECK
 # Nothing may change inside the app after signing (notarization rejects it and macOS calls it damaged).
 codesign --verify --deep --strict "$APP" || { echo "the app changed after signing" >&2; exit 1; }
 

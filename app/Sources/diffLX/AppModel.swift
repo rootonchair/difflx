@@ -130,6 +130,11 @@ final class AppModel {
     /// A message from another chat is waiting for the running image before the agent plans it.
     private(set) var isWaitingForImage = false
     private var poller: _Concurrency.Task<Void, Never>?
+    // Other agents (Claude Code, Codex, Antigravity) using diffLX over MCP.
+    private var activityListener: _Concurrency.Task<Void, Never>?
+    private var windowStatePublisher: _Concurrency.Task<Void, Never>?
+    private var adoptedJobs: Set<String> = []
+    private var lastWindowState: WindowState?
     private var toastTask: _Concurrency.Task<Void, Never>?
     private var routeTask: _Concurrency.Task<Void, Never>?
     private var routeRequest: RouteRequestIdentity?
@@ -209,6 +214,7 @@ final class AppModel {
 
     private func onEngineReady() {
         scheduleRoutePreview()
+        listenForOtherAgents()
         _Concurrency.Task { [weak self] in await self?.restoreAgentChoice() }
         poller?.cancel()
         poller = _Concurrency.Task { [weak self] in
@@ -1459,6 +1465,118 @@ final class AppModel {
             persistTurn(turnId)
             if event.name == "done" { _Concurrency.Task { await refreshMemory() } }
         }
+    }
+
+    // MARK: other agents (MCP)
+
+    /// Shows the jobs other agents start through diffLX's MCP server in this window, and keeps the engine told
+    /// what the window shows (their get_selection, and the model menu for their jobs).
+    private func listenForOtherAgents() {
+        activityListener?.cancel()
+        activityListener = _Concurrency.Task { [weak self] in
+            while !_Concurrency.Task.isCancelled {
+                guard let client = self?.client else { return }
+                do {
+                    for try await job in client.activity() { self?.adopt(job) }
+                } catch {}
+                try? await _Concurrency.Task.sleep(for: .seconds(2))
+            }
+        }
+        windowStatePublisher?.cancel()
+        lastWindowState = nil
+        windowStatePublisher = _Concurrency.Task { [weak self] in
+            while !_Concurrency.Task.isCancelled {
+                await self?.publishWindowState()
+                try? await _Concurrency.Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func publishWindowState() async {
+        guard let client else { return }
+        let state = windowState()
+        guard state != lastWindowState else { return }
+        do {
+            try await client.putWindowState(state)
+            lastWindowState = state
+        } catch {}
+    }
+
+    func windowState() -> WindowState {
+        let images = turns.filter { $0.kind == .image }.suffix(30).map { turn in
+            let version = turn.current
+            return WindowState.Image(
+                number: turn.number, result_id: version?.resultId,
+                version: min(turn.activeVersion, max(turn.versions.count - 1, 0)) + 1, versions: turn.versions.count,
+                prompt: version?.prompt ?? turn.text, model: version?.model ?? "", status: version?.status.rawValue ?? "",
+                made_by: turn.via)
+        }
+        let editor = editorTurnId.flatMap { id in turns.first { $0.id == id } }
+            .map { WindowState.Editor(image: $0.number, layout: editorLayout) }
+        return WindowState(
+            creation: currentSession?.title, images: Array(images), latest_image: latestImageTurn?.number,
+            attachments: attachments.map { WindowState.Attached(result_id: $0.id, label: $0.label) },
+            layout: pendingLayout, editor: editor,
+            models: ["image.generate": generateChoice, "image.edit": editChoice])
+    }
+
+    /// A job another agent started: shown in the open creation (or a new one) like the user's own, and followed.
+    private func adopt(_ job: ExternalJob) {
+        guard adoptedJobs.insert(job.job_id).inserted,
+              !turns.contains(where: { $0.versions.contains { $0.jobId == job.job_id } }) else { return }
+        let sessionId = ensureSession(title: "From \(job.client)")
+        var known: [String: (number: Int, version: Int)] = [:]
+        for turn in turns where turn.kind == .image {
+            for (index, version) in turn.versions.enumerated() {
+                if let rid = version.resultId, known[rid] == nil { known[rid] = (turn.number, index) }
+            }
+        }
+        var request = Turn(sessionId: sessionId, index: turns.count, kind: .user, text: job.prompt,
+                           attachments: job.inputs.filter { known[$0] == nil })
+        request.via = job.client
+        appendTurn(request)
+
+        var route = job.task == .edit ? "Edited by \(job.client)" : "Made by \(job.client)"
+        if let source = job.inputs.first, let from = known[source] { route += " from image \(from.number) · v\(from.version + 1)" }
+        if job.inputs.count > 1 { route += " + \(job.inputs.count - 1) reference\(job.inputs.count > 2 ? "s" : "")" }
+        let inputs = job.inputs.enumerated().map { MediaInput(id: $1, role: $0 == 0 ? .source : .reference, order: $0) }
+        var version = ImageVersion(
+            jobId: job.job_id, prompt: job.prompt, model: job.model, task: job.task, operation: job.operation,
+            size: job.size ?? "auto", seed: job.seed, sourceIds: job.inputs,
+            workflowRoute: WorkflowRoute(intent: job.operation, router: "mcp:\(job.client)"), mediaInputs: inputs,
+            // Retry from the window runs it again as written, like the other agent's request.
+            workflowPrompt: PromptSpec(user: job.prompt, positive: job.prompt, compiler: "mcp"))
+        version.layoutRequest = job.layout
+        var turn = Turn(sessionId: sessionId, index: turns.count, kind: .image, text: job.prompt, number: nextImageNumber,
+                        route: route, versions: [version], activeVersion: 0)
+        turn.via = job.client
+        appendTurn(turn)
+        touchSession()
+        follow(jobId: job.job_id, turnId: turn.id, versionId: version.id)
+    }
+
+    /// Streams a job the engine is already running (another agent's) into its turn, as run() does for ours.
+    private func follow(jobId: String, turnId: String, versionId: String) {
+        guard let client else { return }
+        let task = _Concurrency.Task { [weak self] in
+            do {
+                for try await event in client.jobEvents(jobId) {
+                    self?.apply(event, turnId: turnId, versionId: versionId)
+                }
+            } catch {}
+            self?.update(turnId, versionId) {
+                if $0.isActive {
+                    $0.status = .error
+                    $0.errorCode = "engine_stopped"
+                    $0.errorMessage = "The engine stopped unexpectedly and was restarted. Retry to run it again."
+                }
+            }
+            self?.streams[versionId] = nil
+            self?.activeRuns[versionId] = nil
+            self?.persistTurn(turnId)
+        }
+        streams[versionId] = task
+        if let currentSessionId { activeRuns[versionId] = currentSessionId }
     }
 
     /// A model part in plain words. mflux models report their own names (Ideogram's two "conditional" and
