@@ -86,8 +86,10 @@ rm -f "$REQ" "$REQ.rest"
 echo "==> Smoke-testing the bundled engine"
 "$PY" -I -c "import difflx, difflx.api, difflx.adapters.mflux_adapter, mflux.models.flux2.variants, mflux.models.z_image.variants.z_image, mlx_lm, mlx_vlm; print('engine import ok', difflx.__version__)"
 
-echo "==> Cleaning bytecode caches"
+echo "==> Cleaning bytecode caches and static libraries"
 find "$APP/Contents/Resources/engine" -name "__pycache__" -type d -prune -exec rm -rf {} +
+# Static libraries are only for compiling extensions; nothing loads them at runtime.
+find "$APP/Contents/Resources/engine" -name "*.a" -type f -delete
 
 # Signs inside out: every Mach-O file in the engine, then the interpreters, then the app. With a real
 # identity, the hardened runtime and a secure timestamp, both required for notarization.
@@ -102,7 +104,7 @@ echo "==> Signing ($([ "$IDENTITY" = "-" ] && echo ad-hoc || echo "$IDENTITY"))"
 ENGINE="$APP/Contents/Resources/engine"
 PY_BIN="$(cd -P "$ENGINE/python/bin" && pwd -P)"
 MACHO="$(mktemp)"
-find "$ENGINE" -type f ! -path "$PY_BIN/*" -print0 | xargs -0 file --no-pad | grep -E ': .*Mach-O' | sed 's/: .*//' > "$MACHO"
+find "$ENGINE" -type f ! -path "$PY_BIN/*" -print0 | xargs -0 file --no-pad -F '|||' | grep -E '\|\|\| Mach-O' | sed 's/|||.*//' | sort -u > "$MACHO"
 FILES=()
 while IFS= read -r f; do FILES+=("$f"); done < "$MACHO"
 for ((i = 0; i < ${#FILES[@]}; i += 50)); do
@@ -112,15 +114,18 @@ for ((i = 0; i < ${#FILES[@]}; i += 50)); do
 done
 echo "    $(wc -l < "$MACHO" | tr -d ' ') libraries"
 rm -f "$MACHO"
-find "$PY_BIN" -type f -perm +111 -print0 | xargs -0 file --no-pad | grep -E ': .*Mach-O' | sed 's/: .*//' |
+find "$PY_BIN" -type f -perm +111 -print0 | xargs -0 file --no-pad -F '|||' | grep -E '\|\|\| Mach-O' | sed 's/|||.*//' | sort -u |
   while IFS= read -r f; do sign --entitlements "$ROOT/tools/engine.entitlements" "$f"; done
 sign "$APP/Contents/MacOS/diffLX"
 sign "$APP"
 codesign --verify --deep --strict --verbose=1 "$APP" 2>&1 | tail -1
 if [ "$IDENTITY" != "-" ]; then
   echo "==> Smoke-testing the engine under the hardened runtime"
-  "$PY" -I -c "import difflx.api, mlx.core as mx, mlx_vlm; print('signed engine ok', mx.array([1, 2]).sum().item())"
+  # -B: writing bytecode into the signed bundle would break its seal.
+  "$PY" -I -B -c "import difflx.api, mlx.core as mx, mlx_vlm; print('signed engine ok', mx.array([1, 2]).sum().item())"
 fi
+# Nothing may change inside the app after signing (notarization rejects it and macOS calls it damaged).
+codesign --verify --deep --strict "$APP" || { echo "the app changed after signing" >&2; exit 1; }
 
 notarize() {  # notarize <file to submit>; the caller staples
   echo "==> Notarizing $(basename "$1") (usually a few minutes)"
