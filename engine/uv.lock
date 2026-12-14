@@ -492,7 +492,7 @@ wheels = [
 
 [[package]]
 name = "difflx"
-version = "0.1.0b5"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },

@@ -5,14 +5,28 @@
 #   tools/bundle_app.sh --dmg      # also produce dist/diffLX-<version>-macos-arm64.dmg (the website's download)
 #   tools/bundle_app.sh --zip      # also produce dist/diffLX-<version>-macos-arm64.zip
 #   tools/bundle_app.sh --dmg --zip
+#   tools/bundle_app.sh --dmg --notarize   # Developer ID signed, notarized and stapled (see below)
 #
-# Requirements: Xcode command line tools, uv. Signs ad-hoc (no Apple Developer ID needed).
+# Requirements: Xcode command line tools, uv.
+#
+# Signing: ad-hoc by default, which macOS blocks when the app is downloaded. For a release, set
+#   DIFFLX_SIGN_IDENTITY="Developer ID Application: <name> (<team id>)"   (security find-identity -v -p codesigning)
+# to sign with the hardened runtime, and add --notarize with a notarytool profile made once with
+#   xcrun notarytool store-credentials difflx-notary --apple-id <apple id> --team-id <team id>
+# (DIFFLX_NOTARY_PROFILE picks another profile name).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
 APP="$DIST/diffLX.app"
 PY_VERSION="3.13"
+IDENTITY="${DIFFLX_SIGN_IDENTITY:--}"
+NOTARY_PROFILE="${DIFFLX_NOTARY_PROFILE:-difflx-notary}"
+NOTARIZE=0
+for arg in "$@"; do [ "$arg" = "--notarize" ] && NOTARIZE=1; done
+if [ "$NOTARIZE" = 1 ] && [ "$IDENTITY" = "-" ]; then
+  echo "--notarize needs DIFFLX_SIGN_IDENTITY set to a Developer ID Application identity" >&2; exit 1
+fi
 VERSION="$(grep -m1 '^version' "$ROOT/engine/pyproject.toml" | sed -E 's/version = "(.*)"/\1/')"
 # Packages the engine never imports at runtime (mflux pulls them in for PyTorch-format checkpoints).
 EXCLUDE='^(torch|sympy|networkx|mpmath|opencv-python|matplotlib|contourpy|cycler|kiwisolver|pyparsing|fonttools)=='
@@ -72,20 +86,70 @@ rm -f "$REQ" "$REQ.rest"
 echo "==> Smoke-testing the bundled engine"
 "$PY" -I -c "import difflx, difflx.api, difflx.adapters.mflux_adapter, mflux.models.flux2.variants, mflux.models.z_image.variants.z_image, mlx_lm, mlx_vlm; print('engine import ok', difflx.__version__)"
 
-echo "==> Cleaning bytecode caches"
+echo "==> Cleaning bytecode caches and static libraries"
 find "$APP/Contents/Resources/engine" -name "__pycache__" -type d -prune -exec rm -rf {} +
+# Static libraries are only for compiling extensions; nothing loads them at runtime.
+find "$APP/Contents/Resources/engine" -name "*.a" -type f -delete
 
-echo "==> Signing (ad-hoc)"
-find "$APP/Contents/Resources/engine" \( -name "*.so" -o -name "*.dylib" \) -print0 | xargs -0 -n 50 codesign --force --sign - --timestamp=none 2>/dev/null
-find "$APP/Contents/Resources/engine/python/bin" -type f -perm +111 -print0 | xargs -0 -n 50 codesign --force --sign - --timestamp=none 2>/dev/null || true
-codesign --force --sign - --timestamp=none "$APP/Contents/MacOS/diffLX"
-codesign --force --sign - --timestamp=none "$APP"
-codesign --verify --verbose=1 "$APP" 2>&1 | tail -1
+# Signs inside out: every Mach-O file in the engine, then the interpreters, then the app. With a real
+# identity, the hardened runtime and a secure timestamp, both required for notarization.
+sign() {
+  if [ "$IDENTITY" = "-" ]; then
+    codesign --force --sign - --timestamp=none "$@"
+  else
+    codesign --force --sign "$IDENTITY" --timestamp --options runtime "$@"
+  fi
+}
+echo "==> Signing ($([ "$IDENTITY" = "-" ] && echo ad-hoc || echo "$IDENTITY"))"
+ENGINE="$APP/Contents/Resources/engine"
+PY_BIN="$(cd -P "$ENGINE/python/bin" && pwd -P)"
+MACHO="$(mktemp)"
+find "$ENGINE" -type f ! -path "$PY_BIN/*" -print0 | xargs -0 file --no-pad -F '|||' | grep -E '\|\|\| Mach-O' | sed 's/|||.*//' | sort -u > "$MACHO"
+FILES=()
+while IFS= read -r f; do FILES+=("$f"); done < "$MACHO"
+for ((i = 0; i < ${#FILES[@]}; i += 50)); do
+  sign "${FILES[@]:i:50}" 2>/dev/null || for f in "${FILES[@]:i:50}"; do
+    sign "$f" || { echo "cannot sign $f" >&2; exit 1; }
+  done
+done
+echo "    $(wc -l < "$MACHO" | tr -d ' ') libraries"
+rm -f "$MACHO"
+find "$PY_BIN" -type f -perm +111 -print0 | xargs -0 file --no-pad -F '|||' | grep -E '\|\|\| Mach-O' | sed 's/|||.*//' | sort -u |
+  while IFS= read -r f; do sign --entitlements "$ROOT/tools/engine.entitlements" "$f"; done
+sign "$APP/Contents/MacOS/diffLX"
+sign "$APP"
+codesign --verify --deep --strict --verbose=1 "$APP" 2>&1 | tail -1
+if [ "$IDENTITY" != "-" ]; then
+  echo "==> Smoke-testing the engine under the hardened runtime"
+  # -B: writing bytecode into the signed bundle would break its seal.
+  "$PY" -I -B -c "import difflx.api, mlx.core as mx, mlx_vlm; print('signed engine ok', mx.array([1, 2]).sum().item())"
+fi
+# Nothing may change inside the app after signing (notarization rejects it and macOS calls it damaged).
+codesign --verify --deep --strict "$APP" || { echo "the app changed after signing" >&2; exit 1; }
+
+notarize() {  # notarize <file to submit>; the caller staples
+  echo "==> Notarizing $(basename "$1") (usually a few minutes)"
+  xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait --timeout 1h | tee "$DIST/notary.log"
+  grep -q "status: Accepted" "$DIST/notary.log" || {
+    id="$(sed -n 's/^ *id: //p' "$DIST/notary.log" | head -1)"
+    xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE" >&2 || true
+    exit 1
+  }
+}
+if [ "$NOTARIZE" = 1 ]; then
+  SUBMIT="$DIST/notarize-app.zip"
+  rm -f "$SUBMIT"
+  (cd "$DIST" && ditto -c -k --sequesterRsrc --keepParent diffLX.app "$SUBMIT")
+  notarize "$SUBMIT"
+  rm -f "$SUBMIT"
+  xcrun stapler staple "$APP"
+fi
 
 du -sh "$APP"
 
 for arg in "$@"; do
   case "$arg" in
+    --notarize) ;;
     --zip)
       ZIP="$DIST/diffLX-$VERSION-macos-arm64.zip"
       rm -f "$ZIP"
@@ -93,7 +157,13 @@ for arg in "$@"; do
       (cd "$DIST" && shasum -a 256 "$(basename "$ZIP")" | tee "$(basename "$ZIP").sha256")
       ;;
     --dmg)
-      "$ROOT/tools/make_dmg.sh" "$APP" "$DIST/diffLX-$VERSION-macos-arm64.dmg"
+      DMG="$DIST/diffLX-$VERSION-macos-arm64.dmg"
+      DIFFLX_SIGN_IDENTITY="$IDENTITY" "$ROOT/tools/make_dmg.sh" "$APP" "$DMG"
+      if [ "$NOTARIZE" = 1 ]; then
+        notarize "$DMG"
+        xcrun stapler staple "$DMG"
+        (cd "$DIST" && shasum -a 256 "$(basename "$DMG")" | tee "$(basename "$DMG").sha256")
+      fi
       ;;
   esac
 done

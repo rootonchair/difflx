@@ -9,8 +9,7 @@ A small agent on your Mac plans each message.
 
 **You can use your Mac while diffLX works.**
 
-> **Status: v0.1 beta 5.** diffLX makes only images (it generates and edits them). Video is planned.
-> The app is not notarized yet.
+> **Status: v0.1.** diffLX makes only images (it generates and edits them). Video is planned.
 > Refer to the [release notes](docs/RELEASE_NOTES.md) and the [known issues](docs/KNOWN_ISSUES.md).
 
 <p align="center">
@@ -274,10 +273,8 @@ uses simple rules to route messages. For more data, refer to
 1. Download `diffLX-<version>-macos-arm64.dmg` from [the diffLX website](https://difflx.dmlx.app/download/) or from
    [GitHub Releases](https://github.com/rootonchair/difflx/releases), which also has a `.zip` of the same app.
 2. Open the `.dmg` and drag `diffLX.app` onto the Applications folder.
-3. The beta is not notarized, so macOS blocks it the first time. Open `diffLX.app` once, then click **Done** in
-   the warning. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to
-   the message about diffLX. Confirm with your password. (Right-click → Open does not work on macOS 15 and later.)
-   As an alternative, run `xattr -dr com.apple.quarantine /Applications/diffLX.app` in Terminal.
+3. Open diffLX from Applications. It is signed with a Developer ID and notarized by Apple, so macOS only asks
+   once to confirm that you want to open an app downloaded from the internet. Click **Open**.
 4. When you start diffLX for the first time, it recommends an image model and an agent model for your Mac, and
    shows the total download size. Click **Download**. You can change either model, or skip the agent, and
    change them later in **Settings**. After this step, diffLX operates offline.

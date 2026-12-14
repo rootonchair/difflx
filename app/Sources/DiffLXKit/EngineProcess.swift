@@ -76,7 +76,12 @@ public final class EngineProcess {
             let python = resources.appendingPathComponent("engine/python/bin/python3")
             if FileManager.default.isExecutableFile(atPath: python.path) {
                 env["PYTHONNOUSERSITE"] = "1"
-                return Launch(executable: python, arguments: ["-I", "-m", "difflx.cli"] + serveArgs, environment: env)
+                // Bytecode caches go outside the app: a file written inside it breaks its code signature, and
+                // macOS then reports the app as damaged. An option, not PYTHONPYCACHEPREFIX, which -I ignores.
+                // Uninstall deletes this Caches folder.
+                return Launch(executable: python,
+                              arguments: ["-I", "-X", "pycache_prefix=\(pycacheFolder().path)", "-m", "difflx.cli"] + serveArgs,
+                              environment: env)
             }
         }
         // 2. Development: DIFFLX_ENGINE_DIR or ../engine relative to the repo, run with uv.
@@ -99,6 +104,13 @@ public final class EngineProcess {
             }
         }
         return nil
+    }
+
+    /// ~/Library/Caches/<bundle id>/pycache, the folder Uninstaller.folders lists as Caches/<bundle id>.
+    static func pycacheFolder() -> URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(Bundle.main.bundleIdentifier ?? "io.github.difflx.app")
+            .appendingPathComponent("pycache")
     }
 
     public func start() {
