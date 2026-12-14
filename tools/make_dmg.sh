@@ -19,4 +19,8 @@ rm -f "$OUT"
 # ULFO: LZFSE-compressed, read-only; opens on every macOS that diffLX supports (15 and later).
 hdiutil create -volname "diffLX" -srcfolder "$STAGE" -fs HFS+ -format ULFO -ov "$OUT" >/dev/null
 hdiutil verify "$OUT" >/dev/null
+# A release identity signs the disk image too (bundle_app.sh passes it); ad-hoc builds leave it unsigned.
+if [ -n "${DIFFLX_SIGN_IDENTITY:-}" ] && [ "$DIFFLX_SIGN_IDENTITY" != "-" ]; then
+  codesign --force --sign "$DIFFLX_SIGN_IDENTITY" --timestamp "$OUT"
+fi
 (cd "$(dirname "$OUT")" && shasum -a 256 "$(basename "$OUT")" | tee "$(basename "$OUT").sha256")
